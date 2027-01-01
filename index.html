@@ -1119,6 +1119,62 @@
   .nodeBtn.cleared:not(.locked){cursor:pointer}
   .nodeBtn.cleared.selected{opacity:1}
   .nodeBtn.cleared:not(.locked) .nodeState{color:#cfe09a}
+
+  /* ---------- v1-14a: portrait camera arrows near the thumbs + countdown ----------
+     Portrait: the orbit arrows drop from mid-screen to just above the
+     sticks at the screen edges (bottom 210px, clear of the equipment row
+     at 274px and of AUTO / fire). Landscape keeps the mid-edge arrows.
+     The countdown sits at the top edge beside the minimap in landscape
+     and under the minimap in portrait, clear of the corner buttons,
+     the BGM button and the firing line. */
+  body.app-portrait .camArrow{top:auto;transform:none;width:48px;height:58px;
+    bottom:calc(210px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #countdown{position:absolute;z-index:24;display:none;width:104px;
+    top:calc(8px + env(safe-area-inset-top,0px));
+    right:calc(100px + env(safe-area-inset-right,0px));
+    padding:4px 8px 5px;text-align:center;line-height:1.05;pointer-events:none}
+  #countdown.on{display:block}
+  #countdownLabel{display:block;font-size:10px;font-weight:800;
+    letter-spacing:.22em;color:#c9c4a6}
+  #countdownTime{display:block;font-size:26px;font-weight:800;
+    font-variant-numeric:tabular-nums;letter-spacing:.04em;color:#f2edd8}
+  #countdown.warn{border-color:rgba(255,160,40,.9)}
+  #countdown.warn #countdownTime{color:#ffb050}
+  #countdown.warn #countdownLabel{color:#e8b878}
+  #countdown.danger{border-color:rgba(255,90,60,.95);
+    animation:countdownBlink .55s steps(2,start) infinite}
+  #countdown.danger #countdownTime{color:#ff7a58}
+  #countdown.danger #countdownLabel{color:#f0a08a}
+  @keyframes countdownBlink{50%{background:rgba(128,30,16,.68)}}
+  @media (prefers-reduced-motion:reduce){#countdown.danger{animation:none}}
+  body.app-short:not(.app-portrait) #countdown{width:96px;
+    right:calc(92px + env(safe-area-inset-right,0px))}
+  body.app-short:not(.app-portrait) #countdownTime{font-size:24px}
+  body.app-portrait #countdown{width:80px;
+    top:calc(88px + env(safe-area-inset-top,0px));
+    right:calc(8px + env(safe-area-inset-right,0px));padding:3px 6px 4px}
+  body.app-portrait #countdownTime{font-size:24px}
+  /* ---------- v1-15a: quiet destructible markers ----------
+     Enemies keep their markers. Destructibles no longer float an
+     orange diamond + HP bar all the time: a thin pale-orange ring at
+     their feet (the 3D foot ring) is the standing cue. The diamond +
+     bar returns only for the locked / aim-line prop, the bar alone
+     shows for 3s after a hit, and fuel tanks keep a small orange
+     warning triangle because they explode. */
+  .propMark .warn{display:none;width:0;height:0;margin:0 auto;
+    border-left:5px solid transparent;border-right:5px solid transparent;
+    border-bottom:9px solid rgba(255,150,40,.85);
+    filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+  .propMark.warnOnly .warn{display:block}
+  .propMark.warnOnly .diamond,.propMark.warnOnly .propHp{display:none}
+  .propMark.hitOnly .diamond{display:none}
+  .propMark.hitOnly .propHp{margin-top:0}
+  /* the longer guide text must never clip: in mid-height landscape
+     (above the app-short cutoff, below full desktop) drop the howto
+     block, as the short-frame rules already do */
+  @media (orientation:landscape) and (max-height:780px){
+    #hangar .howto{display:none}
+  }
 </style>
 </head>
 <body>
@@ -1129,6 +1185,7 @@
 
   <div id="hud">
     <div id="minimapPlate" class="plate"><canvas id="minimap" width="208" height="208"></canvas></div>
+    <div id="countdown" class="plate" role="timer" aria-label="残り時間"><span id="countdownLabel">残り時間</span><span id="countdownTime">0:00</span></div>
     <div id="infoBand" class="plate">
       <div id="objectiveRow"><span id="objectiveText">目標：検問所を制圧せよ</span><span id="objectiveSub">制圧圏に入って留まれ。敵を倒すと報酬が入る</span></div>
       <div id="captureWrap"><div id="captureBar"></div></div>
@@ -1221,7 +1278,7 @@
           <div class="ctlCell aimCell"><div class="stickIcon"></div><div class="ctlName">右スティック</div><div class="ctlSub">砲塔・照準</div></div>
           <div class="ctlCell"><div class="fireIcon">発射</div><div class="ctlName">発射ボタン</div><div class="ctlSub">主砲</div></div>
         </div>
-        <div class="howto">AUTO ONで砲塔が最寄りの敵を追う。右スティックを倒せば手動照準が優先。敵や地面の<b>タップ</b>でも照準できる。<br>画面の何もない所を<b>左右にドラッグ</b>、または画面左右端の<b>回転矢印</b>（タップで少し、長押しで回転継続）で視点回転（裏へ回った時に見渡せる）。<b>ダブルタップ</b>か左上の「視点」ボタンで元に戻る。黄色い境界帯の外と、足元に色面のある障害物は通れない。戦闘中の<b>修理ボタン</b>で資金を使って耐久を回復できる（最大の半分・4秒停止して無防備、移動スティックで中断、再使用30秒。作戦マップの修理より割高）。<span class="pcOnly"><br>PC：<b>WASD</b> 移動、マウス照準、クリック／Space 発射、Q 煙幕、E ミサイル、R 修理</span></div>
+        <div class="howto">AUTO ONで砲塔が最寄りの敵を追う。右スティックを倒せば手動照準が優先。敵や地面の<b>タップ</b>でも照準できる。<br>画面の何もない所を<b>左右にドラッグ</b>、または画面左右端の<b>回転矢印</b>（タップで少し、長押しで回転継続）で視点回転（裏へ回った時に見渡せる）。<b>ダブルタップ</b>か左上の「視点」ボタンで元に戻る。黄色い境界帯の外と、足元に輪のある障害物は通れない。壊せる物（バリケード・木箱・コンテナ）は<b>足元の薄い橙の輪</b>が目印で、タップで優先ロックしたり射線上に入れたりすると橙ダイヤと耐久バーが出る。燃料タンクの<b>小さな橙の三角</b>は爆発の警告。戦闘中の<b>修理ボタン</b>で資金を使って耐久を回復できる（最大の半分・4秒停止して無防備、移動スティックで中断、再使用30秒。作戦マップの修理より割高）。<span class="pcOnly"><br>PC：<b>WASD</b> 移動、マウス照準、クリック／Space 発射、Q 煙幕、E ミサイル、R 修理</span></div>
       </div>
     </div>
   </div>
@@ -1302,7 +1359,7 @@
 
   <div id="rotateHint" class="plate">横持ち推奨。縦のままなら右上の「横画面」ボタン</div>
   <div id="sysMsg"></div>
-  <div id="version">v1-13a</div>
+  <div id="version">v1-15a</div>
   <div id="errBox"><div class="inner">
     <h2>読み込みに失敗しました</h2>
     <p id="errMsg">3Dライブラリを読み込めませんでした。通信環境を確認して、ページを再読み込みしてください。</p>
@@ -1973,8 +2030,8 @@
      brightens/pulses as the player approaches (updateCamera). Every
      impassable obstacle also gets a muted disc + ring at its feet sized
      to its real collision circle, so "cannot pass here" is visible
-     before contact. Destructible props use a paler tone than the orange
-     target markers, and their disc disappears when destroyed. */
+     before contact. Destructible props instead get only a thin
+     pale-orange ring (v1-15a), which disappears when destroyed. */
   var boundBandMats=[], boundTintMat=null;
   (function buildBoundary(){
     var cv=document.createElement('canvas'); cv.width=128; cv.height=32;
@@ -2034,18 +2091,17 @@
     discs.renderOrder=2; rings.renderOrder=2;
     discs.frustumCulled=false; rings.frustumCulled=false;
     scene.add(discs); scene.add(rings);
-    // destructible props: individual, paler, hidden once destroyed
-    var propDiscMat=new THREE.MeshBasicMaterial({color:0x3a3428,transparent:true,
-      opacity:.18,depthWrite:false,side:THREE.DoubleSide});
-    var propRingMat=new THREE.MeshBasicMaterial({color:0xb8a888,transparent:true,
-      opacity:.35,depthWrite:false,side:THREE.DoubleSide});
+    // destructible props (v1-15a): thin pale-orange ring only, sized to
+    // the real collision circle, hidden once destroyed. This replaces
+    // the always-on floating diamond as the standing "breakable" cue.
+    var propRingGeo=new THREE.RingGeometry(.94,1,36);
+    var propRingMat=new THREE.MeshBasicMaterial({color:0xff9028,transparent:true,
+      opacity:.4,depthWrite:false,side:THREE.DoubleSide});
     dynamics.forEach(function(o){
       var g=new THREE.Group();
-      var d=new THREE.Mesh(discGeo,propDiscMat);
-      var r=new THREE.Mesh(ringGeo,propRingMat);
-      d.rotation.x=-Math.PI/2; r.rotation.x=-Math.PI/2;
-      d.renderOrder=2; r.renderOrder=2;
-      g.add(d); g.add(r);
+      var r=new THREE.Mesh(propRingGeo,propRingMat);
+      r.rotation.x=-Math.PI/2; r.renderOrder=2;
+      g.add(r);
       g.position.set(o.x,.055,o.z); g.scale.set(o.r,1,o.r);
       scene.add(g); o.foot=g;
     });
@@ -3033,8 +3089,24 @@
     // Background drag changes camYawTarget; camYaw eases toward it.
     // camYawHome is the sortie-start view the reset button returns to.
     camYaw:0, camYawTarget:0, camYawHome:0,
-    camPos:new THREE.Vector3(0,34,96)
+    camPos:new THREE.Vector3(0,34,96),
+    // v1-14a: 0 = portrait (high, map-reading view, unchanged),
+    // 1 = landscape / rotated (low view from behind the hull).
+    // Eased toward the frame orientation in updateCamera.
+    camLowBlend:(viewW>=viewH?1:0), camBack:29, camHeight:36
   };
+  /* v1-14a camera framing by orientation. Portrait keeps the exact
+     pre-v1-14a values (back 34 / height 42 / look 6 ahead / fov 52):
+     the map runs north-south, so the high view reads best there.
+     Landscape drops to back 26 / height 20 and looks 11 ahead with a
+     slightly wider fov, so the road and buildings gain depth while
+     the camera still clears the rooftops (tallest tower 19) and
+     enemies ahead stay in frame; DOM target markers are unchanged. */
+  function camFrameParams(blend){
+    return {back:lerp(34,26,blend),height:lerp(42,20,blend),
+      lookAhead:lerp(6,11,blend),lookY:lerp(1.4,2,blend),
+      fov:lerp(52,56,blend)};
+  }
   /* ================= v1-4a: three operations (contracts) =================
      Each operation keeps its own progress (nodeIndex/cleared/momentum/
      retreatNext/over/sorties) in G.ops; credits, hull HP and equipment
@@ -3082,7 +3154,7 @@
        subWin:'夜の検問所は落ちた。次の目標へ。'},
       {name:'② 弾薬庫襲撃',short:'弾薬庫襲撃',type:'depot',reward:1900,allyWin:57,zone:'離脱',
        objTitle:'目標：弾薬庫の燃料タンク・弾薬箱を破壊し離脱せよ',
-       brief:'北の弾薬庫にある燃料タンクと弾薬箱（橙マーカー）を全て破壊し、南へ離脱せよ。誘爆を狙え。',
+       brief:'北の弾薬庫にある燃料タンクと弾薬箱（足元の橙の輪）を全て破壊し、南へ離脱せよ。誘爆を狙え。',
        effect:'成功すると司令部の敵耐久が2割下がる。',
        subWin:'弾薬庫は炎上した。司令部の敵は弱る。'},
       {name:'③ 側面支援',short:'側面支援',type:'support',reward:2000,allyWin:52,zone:'救援圏',
@@ -3402,9 +3474,25 @@
     fireBtn:$('fireBtn'),smokeBtn:$('smokeBtn'),missileBtn:$('missileBtn'),
     smokeState:$('smokeState'),missileState:$('missileState'),
     fieldRepairBtn:$('fieldRepairBtn'),fieldRepairState:$('fieldRepairState'),
+    countdown:$('countdown'),countdownTime:$('countdownTime'),
     repairMark:$('repairMark'),repairMarkFill:$('repairMarkFill'),
     minimap:$('minimap').getContext('2d'), controlGuide:$('controlGuide')
   };
+  /* v1-14a: big countdown at the screen edge, only while a timed
+     node (raid / defense / depot / barrage) is being played.
+     Orange at 30s, red blinking at 10s; expiry rules are untouched. */
+  function updateCountdown(){
+    var show=G.state==='playing'&&G.timeLeft!==null&&isFinite(G.timeLeft);
+    el.countdown.classList.toggle('on',!!show);
+    if(!show){
+      el.countdown.classList.remove('warn','danger');
+      return;
+    }
+    var t=Math.max(0,G.timeLeft);
+    el.countdownTime.textContent=fmtTime(t);
+    el.countdown.classList.toggle('danger',t<=10);
+    el.countdown.classList.toggle('warn',t>10&&t<=30);
+  }
   function toast(msg){
     el.toast.textContent=msg; el.toast.classList.add('on'); G.toastTimer=2.2;
   }
@@ -3621,6 +3709,7 @@
   function damageProp(o,dmg,team){
     if(!o.alive)return;
     if(team==='enemy')return; // enemies don't demolish their own cover
+    o.lastHitAt=G.time; // v1-15a: HP bar shows for 3s after a hit
     o.hp-=dmg;
     if(o.hp>0){
       burst(o.x,o.h*.6,o.z,7,0xc8a870,5,1.2,.55,3.5);
@@ -3953,6 +4042,7 @@
     particles.forEach(function(pt){scene.remove(pt.s);}); particles.length=0;
     dynamics.forEach(function(o){
       o.alive=(!o.theme||o.theme===currentTheme);
+      o.lastHitAt=-99;
       if(o.foot)o.foot.visible=o.alive;
       o.hp=o.maxHp||(o.kind==='fuel'?25:(o.kind==='barricade'?80:30));
       if(o.mesh){
@@ -4084,8 +4174,13 @@
     // normal sortie, south on the retreat); reset returns to this view
     G.camYawHome=Math.PI-player.heading;
     G.camYaw=G.camYawTarget=G.camYawHome;
-    G.camPos.set(player.x-Math.sin(G.camYaw)*29,36,
-      player.z+Math.cos(G.camYaw)*29);
+    // v1-14a: a sortie starts already framed for the current
+    // orientation; rotating mid-battle eases between the two.
+    G.camLowBlend=(viewW>=viewH?1:0);
+    var cp0=camFrameParams(G.camLowBlend);
+    G.camBack=cp0.back; G.camHeight=cp0.height;
+    G.camPos.set(player.x-Math.sin(G.camYaw)*cp0.back,cp0.height,
+      player.z+Math.cos(G.camYaw)*cp0.back);
     G.reload=0; G.smokeCd=0; G.smokeActive=0;
     G.missilesLeft=3; G.lockTarget=null; G.lockTimer=0;
     G.capture=0; G.capturing=false; G.contested=false;
@@ -4113,6 +4208,7 @@
     el.objectiveSub.textContent='';
     el.dmgVignette.style.opacity=0;
     updateBossBar();
+    updateCountdown();
   }
   function startMission(){
     initAudio();
@@ -4139,6 +4235,7 @@
     el.hud.classList.add('on');
     el.controls.classList.add('on');
     updateBossBar();
+    updateCountdown();
     document.body.classList.add('playing');
     el.crosshair.classList.add('on');
     el.smokeBtn.style.display=G.equipSmoke?'':'none';
@@ -4174,6 +4271,7 @@
     if(G.state!=='playing')return;
     if(G.paused){ setTimeout(function(){endMission(won,reason);},300); return; }
     G.state=won?'clear':'fail';
+    updateCountdown();
     G.fieldRepair=0; G.fieldRepairHeal=0;
     el.repairMark.classList.remove('on');
     document.body.classList.remove('playing');
@@ -6281,7 +6379,7 @@
       if(downD<G.depotTotal){
         G.objectivePct=G.depotTotal?downD/G.depotTotal:1;
         el.objectiveSub.textContent='弾薬庫破壊 '+downD+'/'+G.depotTotal+
-          '（橙マーカー）　残り '+fmtTime(G.timeLeft);
+          '（足元の橙の輪）　残り '+fmtTime(G.timeLeft);
       }else{
         G.objectivePct=1;
         el.objectiveSub.textContent='弾薬庫壊滅。南の離脱地点へ入れ　残り '+fmtTime(G.timeLeft);
@@ -6318,6 +6416,7 @@
   }
 
   function updateTimers(dt){
+    updateCountdown();
     updateFieldRepair(dt);
     if(G.reload>0)G.reload=Math.max(0,G.reload-dt);
     if(G.smokeCd>0)G.smokeCd=Math.max(0,G.smokeCd-dt);
@@ -6371,7 +6470,7 @@
     for(var i=0;i<24;i++){
       var d=document.createElement('div');
       d.className='propMark';
-      d.innerHTML='<span class="diamond"></span><span class="propHp"><i></i></span>';
+      d.innerHTML='<span class="warn"></span><span class="diamond"></span><span class="propHp"><i></i></span>';
       wrap.appendChild(d);
       propMarkPool.push(d);
     }
@@ -6393,20 +6492,35 @@
       propMarkPool.forEach(function(m){m.classList.remove('on');});
       return;
     }
-    // destructible markers: in range + line of sight only
+    // v1-15a destructible markers: quiet by default. The floating
+    // diamond + HP bar shows only for the locked prop (tap priority /
+    // auto / missile lock) or the prop on the aim line; the HP bar
+    // alone shows for 3s after a hit; fuel tanks keep a small warning
+    // triangle. Everything else is just the pale-orange foot ring.
+    var hit=aimLineTarget();
     var mi=0;
     dynamics.forEach(function(o){
       if(mi>=propMarkPool.length)return;
       if(!o.alive)return;
       var d=dist2D(player.x,player.z,o.x,o.z);
-      if(d>62||!hasLineOfSight(o.x,o.z))return;
+      if(d>82)return;
+      var locked=o===G.priorityProp||o===G.autoTarget||o===G.lockTarget||
+        (hit&&hit.isProp&&hit.unit===o);
+      var recentlyHit=G.time-(o.lastHitAt===undefined?-99:o.lastHitAt)<3;
+      var warn=o.kind==='fuel'&&d<=62&&hasLineOfSight(o.x,o.z);
+      if(!locked&&!recentlyHit&&!warn)return;
       var m=propMarkPool[mi++];
       if(placeMarker(m,o.x,o.h+1.1,o.z)){
         m.classList.add('on');
         m.classList.toggle('priority',G.priorityProp===o);
+        m.classList.toggle('warnOnly',!locked&&!recentlyHit);
+        m.classList.toggle('hitOnly',!locked&&recentlyHit);
+        m.dataset.kind=o.kind;
+        m.dataset.mode=locked?'lock':(recentlyHit?'hit':'warn');
         m.querySelector('.propHp i').style.width=
           clamp(o.hp/(o.maxHp||o.hp)*100,0,100)+'%';
-        m.style.opacity=d>48?String(1-(d-48)/14*.55):'';
+        m.style.opacity=(!locked&&d>48)?
+          String(Math.max(.45,1-(d-48)/14*.55)):'';
       }else m.classList.remove('on');
     });
     for(;mi<propMarkPool.length;mi++)propMarkPool[mi].classList.remove('on');
@@ -6421,8 +6535,7 @@
     var ax=player.x+Math.sin(G.aimAngle)*G.aimDist;
     var az=player.z+Math.cos(G.aimAngle)*G.aimDist;
     placeMarker(el.crosshair,ax,1.6,az);
-    // dotted aim guide from muzzle to impact marker
-    var hit=aimLineTarget();
+    // dotted aim guide from muzzle to impact marker (hit from above)
     var lockedNow=aimStick.mag===0&&G.tapAimAngle===null&&
       ((G.autoAim&&G.autoTarget&&G.autoTarget.alive)||
        (G.priorityProp&&G.priorityProp.alive));
@@ -6460,6 +6573,17 @@
 
   function updateCamera(dt){
     var tx,tz,ty,lookX,lookZ;
+    // v1-14a: ease between the portrait high view and the landscape
+    // low view whenever the frame orientation flips (device rotation
+    // or the 横画面 button); yaw / drag / arrows are untouched.
+    var lowTarget=(viewW>=viewH?1:0);
+    if(Math.abs(lowTarget-G.camLowBlend)<0.001)G.camLowBlend=lowTarget;
+    else G.camLowBlend+=(lowTarget-G.camLowBlend)*clamp(dt*2.6,0,1);
+    var cp=camFrameParams(G.camLowBlend);
+    G.camBack=cp.back; G.camHeight=cp.height;
+    if(Math.abs(camera.fov-cp.fov)>0.01){
+      camera.fov=cp.fov; camera.updateProjectionMatrix();
+    }
     if(G.state==='hangar'){
       var a=G.time*.14;
       tx=player.x+Math.sin(a)*21; tz=player.z+Math.cos(a)*21; ty=10.5;
@@ -6487,8 +6611,7 @@
     var yawDiff=angleDiff(G.camYaw,G.camYawTarget);
     if(Math.abs(yawDiff)<0.0005)G.camYaw=G.camYawTarget;
     else G.camYaw=angleLerp(G.camYaw,G.camYawTarget,clamp(dt*12,0,1));
-    var aspect=viewW/Math.max(1,viewH);
-    var back=aspect<1?34:29, height=aspect<1?42:36;
+    var back=cp.back, height=cp.height;
     var aimOffX=Math.sin(G.aimAngle)*5.5, aimOffZ=Math.cos(G.aimAngle)*5.5;
     // camera sits opposite the view forward, looking past the tank
     var fx=Math.sin(G.camYaw),fz=-Math.cos(G.camYaw);
@@ -6500,7 +6623,8 @@
       camera.position.y+=rand(-1,1)*G.shake*.4;
       G.shake=Math.max(0,G.shake-dt*2.4);
     }
-    camera.lookAt(player.x+aimOffX+fx*6,1.4,player.z+aimOffZ+fz*6);
+    camera.lookAt(player.x+aimOffX+fx*cp.lookAhead,cp.lookY,
+      player.z+aimOffZ+fz*cp.lookAhead);
     // boundary band brightens and pulses as the limit nears
     var edgeDist=BOUND-Math.max(Math.abs(player.x),Math.abs(player.z));
     var near=clamp(1-edgeDist/16,0,1);
@@ -6604,7 +6728,13 @@
     quit:openQuitConfirm,abort:abortMission,resume:closeQuitConfirm,
     credits:function(){return G.credits;},player:function(){return {x:player.x,z:player.z,hp:player.hp,heading:player.heading};},
     cam:function(){return {yaw:G.camYaw,target:G.camYawTarget,home:G.camYawHome,
-      hold:camHold.dir,bound:BOUND};},
+      hold:camHold.dir,bound:BOUND,lowBlend:G.camLowBlend,
+      back:G.camBack,height:G.camHeight,fov:camera.fov,
+      pos:{x:camera.position.x,y:camera.position.y,z:camera.position.z}};},
+    countdown:function(){return {shown:el.countdown.classList.contains('on'),
+      text:el.countdownTime.textContent,cls:el.countdown.className,
+      timeLeft:G.timeLeft};},
+    setTimeLeft:function(v){G.timeLeft=v;updateCountdown();},
     setCamYaw:function(v){G.camYawTarget=v;},
     resetCam:resetCamYaw,
     screenToWorld:function(sx,sy){return screenToWorld(sx,sy);},
@@ -6685,10 +6815,15 @@
         dist:Math.round(dist2D(player.x,player.z,G.autoTarget.x,G.autoTarget.z))}:null};},
     setAuto:setAutoAim,
     props:function(){return dynamics.map(function(o){
-      return {kind:o.kind,x:o.x,z:o.z,hp:o.hp,alive:o.alive};});},
+      return {kind:o.kind,x:o.x,z:o.z,hp:o.hp,alive:o.alive,
+        foot:!!(o.foot&&o.foot.visible)};});},
     priority:function(){return G.priorityProp?G.priorityProp.name:null;},
     propMarkers:function(){return propMarkPool.filter(function(m){
       return m.classList.contains('on');}).length;},
+    propMarkerList:function(){return propMarkPool.filter(function(m){
+      return m.classList.contains('on');}).map(function(m){
+      return {kind:m.dataset.kind,mode:m.dataset.mode,
+        priority:m.classList.contains('priority')};});},
     damagePropAt:function(x,z,dmg){
       var best=null,bd=1e9;
       dynamics.forEach(function(o){var d=dist2D(x,z,o.x,o.z);if(d<bd){bd=d;best=o;}});
