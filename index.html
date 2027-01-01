@@ -1175,6 +1175,66 @@
   @media (orientation:landscape) and (max-height:780px){
     #hangar .howto{display:none}
   }
+  /* ---------- v1-17a: contracts bottom buttons as a 2x2 grid ----------
+     The four buttons (OP再生 / 装備ショップ / 作戦マップへ戻る /
+     セーブ削除) sat in one row with unequal widths; in portrait the
+     middle two were squeezed to ~56px and their labels wrapped into
+     near-vertical stacks. The same bottom area is now a 2x2 grid:
+     equal width, equal height, one horizontal line each, in portrait,
+     landscape and the rotated view alike. The second row's height is
+     paid for by compressing the contract cards (tighter padding and
+     pick buttons in portrait; in short landscape the briefing text
+     and node list give way, as they already did in very low frames).
+     Landscape panel bottom padding also clears the version badge,
+     which used to sit on the セーブ削除 button's corner. */
+  #contractsBtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #contractsBtns .subBtn{width:auto;min-width:0;margin-top:0;padding:10px 8px;
+    font-size:14.5px;letter-spacing:.1em;white-space:nowrap}
+  #contractsBtns #contractsSaveDelBtn{width:auto;padding-left:8px;padding-right:8px;letter-spacing:.1em}
+  body:not(.app-portrait) #contractsPanel{
+    padding-bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* portrait: cards give up the second row's height */
+  body.app-portrait #contractsPanel{gap:5px}
+  body.app-portrait #contractList{gap:5px}
+  body.app-portrait .contractCard{padding:6px 11px}
+  body.app-portrait .contractCard .cName{font-size:14.5px}
+  body.app-portrait .contractCard .cBrief{line-height:1.35}
+  body.app-portrait .contractCard .cMeta{line-height:1.4}
+  body.app-portrait .contractCard .cPick{min-height:36px;padding:6px}
+  body.app-portrait #contractsBtns{gap:7px}
+  body.app-portrait #contractsBtns .subBtn{min-height:40px;padding:8px 6px;
+    font-size:14px;letter-spacing:.08em}
+  body.app-tinyportrait .contractCard{padding:5px 10px}
+  body.app-tinyportrait .contractCard .cPick{min-height:32px;padding:5px}
+  body.app-tinyportrait #contractsBtns .subBtn{min-height:36px;padding:6px}
+  /* short landscape / rotated: briefing + node list yield to the grid */
+  body.app-short:not(.app-portrait) #contractsPanel{padding-bottom:22px}
+  body.app-short:not(.app-portrait) #contractsBtns{gap:7px}
+  body.app-short:not(.app-portrait) #contractsBtns .subBtn{min-height:36px;
+    padding:7px 6px;font-size:13.5px}
+  body.app-short:not(.app-portrait) .contractCard{padding:7px 10px;gap:2px}
+  body.app-short:not(.app-portrait) .contractCard .cStars{font-size:12px;letter-spacing:.1em}
+  body.app-short:not(.app-portrait) .contractCard .cName{font-size:13.5px}
+  body.app-short:not(.app-portrait) .contractCard .cMeta{line-height:1.4}
+  body.app-short:not(.app-portrait) .contractCard .cNodes{display:none}
+  body.app-short:not(.app-portrait) .contractCard .cStatus{font-size:11px;line-height:1.4}
+  body.app-short:not(.app-portrait) .contractCard .cPick{min-height:38px;
+    padding:6px 4px;font-size:13.5px;letter-spacing:.04em}
+  body.app-low:not(.app-portrait) .contractCard .cBrief{display:none}
+  body.app-low:not(.app-portrait) .contractCard .cPick{min-height:36px}
+  /* very low landscape (560x320 class): stack stars over the name */
+  body.app-verylow:not(.app-portrait) #contractsPanel{gap:4px;
+    padding:5px 10px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.app-verylow:not(.app-portrait) .contractCard{padding:6px 8px}
+  body.app-verylow:not(.app-portrait) .contractCard .cHead{
+    flex-direction:column;align-items:flex-start;gap:0}
+  body.app-verylow:not(.app-portrait) .contractCard .cName{font-size:13px}
+  body.app-verylow:not(.app-portrait) .contractCard .cMeta{font-size:10px;line-height:1.35}
+  body.app-verylow:not(.app-portrait) .contractCard .cPick{min-height:32px;
+    padding:5px 3px;font-size:12.5px}
+  body.app-verylow:not(.app-portrait) #contractsBtns{gap:6px}
+  body.app-verylow:not(.app-portrait) #contractsBtns .subBtn{min-height:31px;
+    padding:5px 4px;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -1359,7 +1419,7 @@
 
   <div id="rotateHint" class="plate">横持ち推奨。縦のままなら右上の「横画面」ボタン</div>
   <div id="sysMsg"></div>
-  <div id="version">v1-16a</div>
+  <div id="version">v1-17a</div>
   <div id="errBox"><div class="inner">
     <h2>読み込みに失敗しました</h2>
     <p id="errMsg">3Dライブラリを読み込めませんでした。通信環境を確認して、ページを再読み込みしてください。</p>
