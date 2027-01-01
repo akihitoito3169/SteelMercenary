@@ -1278,7 +1278,7 @@
           <div class="ctlCell aimCell"><div class="stickIcon"></div><div class="ctlName">右スティック</div><div class="ctlSub">砲塔・照準</div></div>
           <div class="ctlCell"><div class="fireIcon">発射</div><div class="ctlName">発射ボタン</div><div class="ctlSub">主砲</div></div>
         </div>
-        <div class="howto">AUTO ONで砲塔が最寄りの敵を追う。右スティックを倒せば手動照準が優先。敵や地面の<b>タップ</b>でも照準できる。<br>画面の何もない所を<b>左右にドラッグ</b>、または画面左右端の<b>回転矢印</b>（タップで少し、長押しで回転継続）で視点回転（裏へ回った時に見渡せる）。<b>ダブルタップ</b>か左上の「視点」ボタンで元に戻る。黄色い境界帯の外と、足元に輪のある障害物は通れない。壊せる物（バリケード・木箱・コンテナ）は<b>足元の薄い橙の輪</b>が目印で、タップで優先ロックしたり射線上に入れたりすると橙ダイヤと耐久バーが出る。燃料タンクの<b>小さな橙の三角</b>は爆発の警告。戦闘中の<b>修理ボタン</b>で資金を使って耐久を回復できる（最大の半分・4秒停止して無防備、移動スティックで中断、再使用30秒。作戦マップの修理より割高）。<span class="pcOnly"><br>PC：<b>WASD</b> 移動、マウス照準、クリック／Space 発射、Q 煙幕、E ミサイル、R 修理</span></div>
+        <div class="howto">AUTO ONで砲塔が最寄りの敵を追う。右スティックを倒せば手動照準が優先。敵や地面の<b>タップ</b>でも照準できる。<br>画面の何もない所を<b>左右にドラッグ</b>、または画面左右端の<b>回転矢印</b>（タップで少し、長押しで回転継続）で視点回転（裏へ回った時に見渡せる）。<b>ダブルタップ</b>か左上の「視点」ボタンで元に戻る。黄色い境界帯の外と、足元に輪のある障害物は通れない。壊せる物（バリケード・木箱・コンテナ・<b>建物</b>）は<b>足元の薄い橙の輪</b>が目印で、タップで優先ロックしたり射線上に入れたりすると橙ダイヤと耐久バーが出る。建物は撃ち続けるとヒビが入り、やがて崩れて瓦礫になる（瓦礫は通れるが減速する）。燃料タンクの<b>小さな橙の三角</b>は爆発の警告。戦闘中の<b>修理ボタン</b>で資金を使って耐久を回復できる（最大の半分・4秒停止して無防備、移動スティックで中断、再使用30秒。作戦マップの修理より割高）。<span class="pcOnly"><br>PC：<b>WASD</b> 移動、マウス照準、クリック／Space 発射、Q 煙幕、E ミサイル、R 修理</span></div>
       </div>
     </div>
   </div>
@@ -1359,7 +1359,7 @@
 
   <div id="rotateHint" class="plate">横持ち推奨。縦のままなら右上の「横画面」ボタン</div>
   <div id="sysMsg"></div>
-  <div id="version">v1-15a</div>
+  <div id="version">v1-16a</div>
   <div id="errBox"><div class="inner">
     <h2>読み込みに失敗しました</h2>
     <p id="errMsg">3Dライブラリを読み込めませんでした。通信環境を確認して、ページを再読み込みしてください。</p>
@@ -1686,7 +1686,8 @@
   /* ================= world ================= */
   var BOUND=86;
   var obstacles=[];   // {x,z,r,h,kind,mesh,hp,alive}
-  var dynamics=[];    // resettable props (crates / fuel)
+  var dynamics=[];    // resettable props (crates / fuel / buildings)
+  var collapsing=[];  // v1-16a: buildings mid-collapse animation
   function addObstacle(x,z,r,h,kind,mesh){
     var o={x:x,z:z,r:r,h:h,kind:kind||'solid',mesh:mesh||null,hp:0,alive:true};
     obstacles.push(o); return o;
@@ -1739,16 +1740,76 @@
   }
   berm(-26,18,26,.35); berm(30,-6,24,-.3); berm(-34,-30,22,-.2); berm(26,34,20,.5);
 
+  /* v1-16a: buildings are destructible. HP is sized for roughly
+     10-13 main-gun hits (a missile takes a much bigger bite);
+     damage shows in stages (cracks, then heavy cracks + a hole),
+     and at 0 HP the building collapses into a low rubble pile.
+     Rubble no longer blocks shells, sight lines or movement, but
+     driving through it slows the player. Materials are cloned per
+     building so damage darkening stays local; the wall clone is
+     kept on the obstacle so applyTheme can still swap day/night. */
   function building(x,z,w,d,h,ry){
     var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry||0; scene.add(g);
-    box(w,h,d,MAT.building,0,h/2,0,0,g);
-    var roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.74,2.4,4),MAT.roof);
+    var wallMat=MAT.building.clone();
+    var main=box(w,h,d,wallMat,0,h/2,0,0,g);
+    var roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.74,2.4,4),MAT.roof.clone());
     roof.position.y=h+1.2; roof.rotation.y=Math.PI/4;
     roof.scale.set(w/Math.max(w,d),1,d/Math.max(w,d));
     roof.castShadow=true; g.add(roof);
-    box(w*.3,1.6,d*.3,MAT.concrete,w*.22,h+.8,0,0,g);
+    box(w*.3,1.6,d*.3,MAT.concrete.clone(),w*.22,h+.8,0,0,g);
+    // crack decals on all four faces, revealed by damage stage
+    var crackMat=mat(null,1,0,0x241e16);
+    function crackSet(count,withHole){
+      var cg=new THREE.Group(); cg.visible=false; g.add(cg);
+      [[0,d/2+.05,0],[0,-d/2-.05,Math.PI],[w/2+.05,0,Math.PI/2],[-w/2-.05,0,-Math.PI/2]]
+      .forEach(function(f){
+        var face=new THREE.Group();
+        face.position.set(f[0],0,f[1]); face.rotation.y=f[2]; cg.add(face);
+        var fw=(f[2]===0||f[2]===Math.PI)?w:d;
+        for(var i=0;i<count;i++){
+          var len=h*rand(.28,.55);
+          var cr=box(.1,len,.05,crackMat,rand(-fw*.36,fw*.36),h*rand(.32,.78),0,0,face);
+          cr.rotation.z=rand(-.55,.55); cr.castShadow=false;
+          var cr2=box(.07,len*.55,.05,crackMat,cr.position.x+rand(-.7,.7),
+            cr.position.y-len*.32,0,0,face);
+          cr2.rotation.z=rand(-.9,.9); cr2.castShadow=false;
+        }
+        if(withHole){
+          var hole=box(rand(1.4,2.1),rand(1.6,2.3),.06,crackMat,
+            rand(-fw*.25,fw*.25),h*rand(.35,.55),0,0,face);
+          hole.castShadow=false;
+        }
+      });
+      return cg;
+    }
+    var crack1=crackSet(3,false), crack2=crackSet(5,true);
+    // rubble chunks, hidden until the collapse
+    var rubbleG=new THREE.Group(); rubbleG.visible=false; g.add(rubbleG);
+    var rubbleMats=[mat(null,1,0,0x6b6252),mat(null,1,0,0x7d7260),mat(null,1,0,0x554c3e)];
+    for(var ri=0;ri<9;ri++){
+      var chunk=new THREE.Mesh(new THREE.DodecahedronGeometry(rand(.7,1.5),0),
+        rubbleMats[ri%3]);
+      chunk.position.set(rand(-w*.38,w*.38),rand(.25,.6),rand(-d*.38,d*.38));
+      chunk.rotation.set(rand(0,3),rand(0,3),rand(0,3));
+      chunk.scale.y=.55; chunk.castShadow=true; chunk.receiveShadow=true;
+      rubbleG.add(chunk);
+    }
+    for(var si=0;si<4;si++){
+      var slab=box(rand(2,3.6),.32,rand(1.2,2),rubbleMats[si%3],
+        rand(-w*.32,w*.32),.35+si*.16,rand(-d*.32,d*.32),rand(0,3),rubbleG);
+      slab.rotation.z=rand(-.16,.16);
+    }
+    g.traverse(function(m){ if(m.isMesh)m.userData.keepMat=true; });
     var r=Math.max(w,d)*.62;
-    addObstacle(x,z,r,h+2,'building',g);
+    var o=addObstacle(x,z,r,h+2,'building',g);
+    var hq=(z<=-80);
+    o.isProp=true; o.name=hq?'司令部':'建物';
+    o.maxHp=o.hp=hq?520:Math.round(190+(w+d)*6+h*7);
+    o.reward=hq?1000:Math.round((480+(w+d)*11)/10)*10;
+    o.wallMat=wallMat; o.crack1=crack1; o.crack2=crack2; o.rubbleG=rubbleG;
+    o.stage=0; o.rubble=false; o.collapseT=0; o.depotTarget=false;
+    o.baseRotY=ry||0; o.baseY=0;
+    dynamics.push(o);
     return g;
   }
   building(-20,-64,15,12,10,.12);
@@ -1829,13 +1890,15 @@
   fuelTank(-11,-52); fuelTank(11.5,-53); fuelTank(28,-18); fuelTank(-28,2);
   dynamics.forEach(function(o){
     o.isProp=true;
-    o.maxHp=o.kind==='fuel'?25:(o.kind==='barricade'?80:30);
-    o.name=o.kind==='fuel'?'燃料タンク':(o.kind==='barricade'?'バリケード':'木箱');
+    if(!o.maxHp)o.maxHp=o.kind==='fuel'?25:(o.kind==='barricade'?80:30);
+    if(!o.hp)o.hp=o.maxHp;
+    if(!o.name)o.name=o.kind==='fuel'?'燃料タンク':(o.kind==='barricade'?'バリケード':'木箱');
     if(!o.mesh)return;
-    o.baseRotY=o.mesh.rotation.y; o.baseY=o.mesh.position.y;
+    if(o.baseRotY===undefined)o.baseRotY=o.mesh.rotation.y;
+    if(o.baseY===undefined)o.baseY=o.mesh.position.y;
     o.mesh.traverse(function(m){
       if(m.isMesh){
-        m.material=m.material.clone();
+        if(!m.userData.keepMat)m.material=m.material.clone();
         m.userData.baseColor=m.material.color.getHex();
       }
     });
@@ -3444,6 +3507,13 @@
       renderer.toneMappingExposure=1.12;
     }
     MAT.building.needsUpdate=true;
+    dynamics.forEach(function(o){ // v1-16a per-building wall clones
+      if(o.wallMat){
+        o.wallMat.map=MAT.building.map;
+        o.wallMat.emissiveIntensity=MAT.building.emissiveIntensity;
+        o.wallMat.needsUpdate=true;
+      }
+    });
     portGroup.visible=port;
     fortressGroup.visible=fortress;
     nightPools.forEach(function(m){m.visible=night;});
@@ -3695,7 +3765,7 @@
       if(d<radius+2.4)damageUnit(t,dmg*(1-d/(radius+4)),team);
     });
     obstacles.forEach(function(o){
-      if(!o.alive||(o.kind!=='crate'&&o.kind!=='fuel'&&o.kind!=='barricade'&&o.kind!=='container'))return;
+      if(!o.alive||(o.kind!=='crate'&&o.kind!=='fuel'&&o.kind!=='barricade'&&o.kind!=='container'&&o.kind!=='building'))return;
       if(dist2D(x,z,o.x,o.z)<radius)damageProp(o,dmg,team);
     });
   }
@@ -3712,6 +3782,23 @@
     o.lastHitAt=G.time; // v1-15a: HP bar shows for 3s after a hit
     o.hp-=dmg;
     if(o.hp>0){
+      if(o.kind==='building'){ // v1-16a staged damage: cracks deepen
+        burst(o.x,o.h*.45,o.z,10,0xb8a888,6,1.7,.8,4);
+        burst(o.x,o.h*.3,o.z,6,0x6a6250,4,2,1,2.5);
+        SFX.hit();
+        var frac=o.hp/o.maxHp;
+        var stage=frac>.66?0:(frac>.33?1:2);
+        if(stage!==o.stage){
+          o.stage=stage;
+          if(o.crack1)o.crack1.visible=stage>=1;
+          if(o.crack2)o.crack2.visible=stage>=2;
+          darkenProp(o,stage===1?.86:.68);
+          if(o.mesh)o.mesh.rotation.z=.012*stage;
+          toast(o.name+(stage===1?'にヒビが入った':'は崩壊寸前だ'));
+          burst(o.x,o.h*.5,o.z,16,0xa89878,7,2.2,1.1,3);
+        }
+        return;
+      }
       burst(o.x,o.h*.6,o.z,7,0xc8a870,5,1.2,.55,3.5);
       burst(o.x,o.h*.5,o.z,4,0x6a6250,3.5,1.5,.8,2.5);
       SFX.hit();
@@ -3722,10 +3809,31 @@
       return;
     }
     o.alive=false; // collision gone: wreck stays low, tanks can pass
-    if(o.foot)o.foot.visible=false; // footprint goes with the collision
+    // v1-16a: a collapsed building keeps its foot ring as the rubble
+    // outline (the slow zone); other props lose theirs as before
+    if(o.foot&&o.kind!=='building')o.foot.visible=false;
     if(G.priorityProp===o){
       G.priorityProp=null;
-      if(G.state==='playing')toast(o.name+'破壊。敵ロックへ戻る');
+      if(G.state==='playing')toast(o.name+(o.kind==='building'?'崩壊':'破壊')+'。敵ロックへ戻る');
+    }
+    if(o.kind==='building'){ // v1-16a collapse into rubble
+      o.rubble=true; o.collapseT=0.0001;
+      o.collapseFromY=o.mesh?o.mesh.scale.y:1;
+      o.collapseTilt=rand(.04,.09)*(Math.random()<.5?-1:1);
+      if(o.rubbleG)o.rubbleG.visible=true;
+      if(o.crack1)o.crack1.visible=true;
+      if(o.crack2)o.crack2.visible=true;
+      collapsing.push(o);
+      darkenProp(o,.55);
+      burst(o.x,o.h*.4,o.z,26,0xa89878,8,2.6,1.4,3.5);
+      burst(o.x,1.2,o.z,18,0x6a6250,6,3,1.6,2.5);
+      SFX.explosion(true);
+      if(!reducedMotion){
+        var bd=dist2D(o.x,o.z,player.x,player.z);
+        if(bd<44)G.shake=Math.max(G.shake,.6*(1-bd/44));
+      }
+      if(team==='player')addCredits(o.reward||700,o.name+'崩壊');
+      return;
     }
     if(o.mesh){
       o.mesh.visible=true;
@@ -3754,6 +3862,29 @@
     }
   }
 
+  /* v1-16a building collapse: the group sinks/flattens over ~1.7s
+     with dust puffs (particle pool is capped, so this stays light).
+     The obstacle is already dead, so shells, sight lines and
+     movement pass from the moment the collapse starts. */
+  function updateCollapsing(dt){
+    for(var i=collapsing.length-1;i>=0;i--){
+      var o=collapsing[i];
+      o.collapseT+=dt/1.7;
+      var k=Math.min(1,o.collapseT);
+      var ease=k*k*(3-2*k);
+      if(o.mesh){
+        o.mesh.scale.y=lerp(o.collapseFromY||1,.14,ease);
+        o.mesh.scale.x=o.mesh.scale.z=lerp(1,.9,ease);
+        o.mesh.rotation.z=lerp(o.stage?0.012*o.stage:0,o.collapseTilt||.06,ease);
+      }
+      if(k<1&&Math.random()<.75){
+        spawnParticle(o.x+rand(-o.r,o.r)*.7,rand(.5,2.6),o.z+rand(-o.r,o.r)*.7,
+          {color:0xa89878,size:rand(3,5.5),life:rand(.9,1.5),grow:2.2,
+           opacity:.34,drag:.6,vy:rand(.4,1.1)});
+      }
+      if(k>=1)collapsing.splice(i,1);
+    }
+  }
   function muzzleWorld(u){
     var v=new THREE.Vector3();
     u.parts.tip.getWorldPosition(v);
@@ -3804,7 +3935,17 @@
     var from=muzzleWorld(player);
     var dir=dirFromAngle(G.aimAngle);
     var speed=PLAYER_SHELL_SPEED;
-    var aimY=5.5*G.aimDist/speed, solved=false;
+    /* v1-16a manual elevation: the shell must be at guide-marker
+       height (y=1.0) when it reaches the marker. The old formula
+       returned it to muzzle height (2.37) at the marker, so it
+       sailed clean over crates (h=2) and barricades (h=1.9) even
+       with the marker dead centre, while enemies (hit band up to
+       y=3.8) and fuel tanks (h=4.8) still registered. */
+    var aimPtX=player.x+Math.sin(G.aimAngle)*G.aimDist;
+    var aimPtZ=player.z+Math.cos(G.aimAngle)*G.aimDist;
+    var aimTravel=Math.max(4,dist2D(from.x,from.z,aimPtX,aimPtZ));
+    var aimTt=aimTravel/speed;
+    var aimY=(1.0-from.y)/aimTt+5.5*aimTt, solved=false;
     // Locked shot (AUTO target / priority prop, no manual override): fire
     // exactly at the predicted intercept with exact elevation. No spread.
     var locked=null;
@@ -3837,6 +3978,33 @@
         var dist=dist2D(from.x,from.z,best.x,best.z);
         aimY=(best.y-from.y)/(dist/speed)+5.5*(dist/speed);
         dir=new THREE.Vector3(best.x-from.x,0,best.z-from.z).normalize();
+      }else{
+        /* v1-16a light prop assist: a destructible on the aim line
+           gets its elevation solved to mid-height and the shot
+           direction nudged toward its centre, so marker-on-prop
+           means a hit even when the marker sits past the prop.
+           An enemy in the cone beyond the prop keeps priority:
+           the shell then flies over low cover as aimed. */
+        var hitP=aimLineTarget();
+        if(hitP&&hitP.isProp){
+          var enemyNear=false;
+          enemies.concat(trucks).forEach(function(e){
+            if(!e.alive||enemyNear)return;
+            var ed=dist2D(player.x,player.z,e.x,e.z);
+            var ea=Math.atan2(e.x-player.x,e.z-player.z);
+            if(ed>hitP.dist-2&&Math.abs(angleDiff(G.aimAngle,ea))<hitP.diff+0.03)
+              enemyNear=true;
+          });
+          if(!enemyNear){
+            var po=hitP.unit;
+            var pty=po.kind==='building'?Math.min(po.h*.5,4.5):Math.max(.55,po.h*.55);
+            var pdist=Math.max(4,dist2D(from.x,from.z,po.x,po.z));
+            var ptt=pdist/speed;
+            aimY=(pty-from.y)/ptt+5.5*ptt;
+            var toC=new THREE.Vector3(po.x-from.x,0,po.z-from.z).normalize();
+            dir=dir.multiplyScalar(.35).add(toC.multiplyScalar(.65)).normalize();
+          }
+        }
       }
     }
     fireShell(from,dir,speed,G.cannonDamage,'player',aimY);
@@ -4040,14 +4208,19 @@
     shells.forEach(function(sh){scene.remove(sh.m);}); shells.length=0;
     missiles.forEach(function(m){scene.remove(m.m);}); missiles.length=0;
     particles.forEach(function(pt){scene.remove(pt.s);}); particles.length=0;
+    collapsing.length=0; // v1-16a
     dynamics.forEach(function(o){
       o.alive=(!o.theme||o.theme===currentTheme);
       o.lastHitAt=-99;
       if(o.foot)o.foot.visible=o.alive;
       o.hp=o.maxHp||(o.kind==='fuel'?25:(o.kind==='barricade'?80:30));
+      o.rubble=false; o.stage=0; o.collapseT=0; // v1-16a building reset
+      if(o.crack1)o.crack1.visible=false;
+      if(o.crack2)o.crack2.visible=false;
+      if(o.rubbleG)o.rubbleG.visible=false;
       if(o.mesh){
         o.mesh.visible=o.alive;
-        o.mesh.scale.y=1;
+        o.mesh.scale.set(1,1,1);
         o.mesh.rotation.set(0,o.baseRotY||0,0);
         o.mesh.position.y=o.baseY||0;
         darkenProp(o,1);
@@ -5583,7 +5756,10 @@
       dynamics.forEach(function(o){
         if(!o.alive)return;
         var dd=dist2D(hit.x,hit.z,o.x,o.z);
-        if(dd<bpd&&dist2D(player.x,player.z,o.x,o.z)<82){bpd=dd;bestProp=o;}
+        // v1-16a: a building can be tapped anywhere on its footprint
+        var score=dd-(o.kind==='building'?o.r*.8:0);
+        if(dd<Math.max(7,o.r)&&score<bpd&&
+           dist2D(player.x,player.z,o.x,o.z)<82){bpd=score;bestProp=o;}
       });
       if(bestProp){
         if(G.priorityProp===bestProp){
@@ -5854,8 +6030,13 @@
       var dist=Math.sqrt(dx*dx+dz*dz);
       if(dist<6||dist>78)return;
       var diff=Math.abs(angleDiff(G.aimAngle,Math.atan2(dx,dz)));
-      var tol=Math.atan2(e.kind==='drone'?2.2:3.1,dist)+0.035;
-      if(diff<tol&&diff<bestScore){bestScore=diff;best={unit:e,dist:dist,diff:diff,angle:Math.atan2(dx,dz),isProp:!!e.isProp};}
+      // v1-16a: props get a tolerance from their real radius (plus
+      // margin) so the magnet/assist engages on the visible body,
+      // but a small score penalty keeps enemies winning near-ties
+      var tol=Math.atan2(e.isProp?Math.max(3.4,(e.r||3)+1.4):
+        (e.kind==='drone'?2.2:3.1),dist)+0.04;
+      var score=diff+(e.isProp?0.014:0);
+      if(diff<tol&&score<bestScore){bestScore=score;best={unit:e,dist:dist,diff:diff,angle:Math.atan2(dx,dz),isProp:!!e.isProp};}
     });
     return best;
   }
@@ -5963,6 +6144,17 @@
       player.heading=angleLerp(player.heading,desired,dt*3.4*G.turnMul);
       var align=Math.cos(angleDiff(player.heading,desired));
       var sp=13.5*G.speedMul*clamp(mag,0,1)*clamp(align*1.25,0,1);
+      // v1-16a: collapsed-building rubble is passable but slow
+      for(var rbi=0;rbi<dynamics.length;rbi++){
+        var rbo=dynamics[rbi];
+        if(rbo.rubble&&dist2D(player.x,player.z,rbo.x,rbo.z)<rbo.r){
+          sp*=.55;
+          if(G.time-(G.rubbleToastAt||-99)>7){
+            G.rubbleToastAt=G.time; toast('瓦礫で減速している');
+          }
+          break;
+        }
+      }
       player.x+=Math.sin(player.heading)*sp*dt;
       player.z+=Math.cos(player.heading)*sp*dt;
       player.speed=sp;
@@ -5990,8 +6182,16 @@
     }
     if(aimStick.mag>0||G.tapAimAngle!==null){
       var magnet=aimLineTarget();
-      if(magnet&&magnet.diff>0.004){
-        G.aimAngle=angleLerp(G.aimAngle,magnet.angle,clamp(dt*2.6,0,1));
+      if(magnet){
+        // v1-16a: props pull a little harder than enemies and also
+        // draw the guide marker onto themselves, so what the marker
+        // sits on is what the shell reaches (guide = impact)
+        var mRate=magnet.isProp?(magnet.unit.kind==='building'?2.6:3.4):2.6;
+        if(magnet.diff>0.004)
+          G.aimAngle=angleLerp(G.aimAngle,magnet.angle,clamp(dt*mRate,0,1));
+        if(magnet.isProp)
+          G.aimDist=lerp(G.aimDist,clamp(magnet.dist,12,58),
+            clamp(dt*(magnet.unit.kind==='building'?2.2:3.2),0,1));
       }
     }
     if(aimStick.mag===0&&G.tapAimAngle===null&&(G.autoTarget||G.priorityProp)){
@@ -6162,11 +6362,21 @@
           var o=obstacles[k];
           if(!o.alive)continue;
           if(o.theme&&o.theme!==currentTheme)continue;
-          if(pos.y<o.h&&dist2D(pos.x,pos.z,o.x,o.z)<o.r*.92){
+          /* v1-16a: destructibles use their visual size plus a
+             margin (radius x1.1, a little extra height for low
+             props) instead of the old r*0.92 shrink that let
+             corner shots pass through the visible body. Buildings
+             (r already covers the footprint) use x1.04. Everything
+             else keeps the old factor; enemy hitboxes unchanged. */
+          var isDest=(o.kind==='crate'||o.kind==='fuel'||o.kind==='barricade'||
+                      o.kind==='container'||o.kind==='building');
+          var hitR=o.r*(o.kind==='building'?1.04:(isDest?1.1:.92));
+          var hitH=o.h+(isDest&&o.kind!=='building'?.4:0);
+          if(pos.y<hitH&&dist2D(pos.x,pos.z,o.x,o.z)<hitR){
             if(o.kind==='truck'&&o.unit&&o.unit.alive&&(s.team==='player'||s.team==='ally')){
               damageUnit(o.unit,s.damage,s.team);
               burst(pos.x,pos.y,pos.z,10,0xffc060,7,1.5,.5,4);
-            }else if(o.kind==='crate'||o.kind==='fuel'||o.kind==='barricade'||o.kind==='container'){
+            }else if(isDest){
               if(s.team!=='enemy')damageProp(o,s.damage,s.team);
               else burst(pos.x,pos.y,pos.z,6,0xcac0a4,4,1.1,.5,3);
             }else{
@@ -6675,9 +6885,10 @@
           trackVelocities(dt);
           updateTimers(dt);
         }
-        var shellSteps=Math.max(1,Math.ceil(dt/0.0167));
+        var shellSteps=Math.max(1,Math.ceil(dt/0.0083)); // v1-16a finer: no tunnelling through props
         for(var ssi=0;ssi<shellSteps;ssi++)updateShells(dt/shellSteps);
         updateMissiles(dt);
+        updateCollapsing(dt);
       }else{
         // hangar idle: slow turret sway, drones circle far away
         player.turretAngle=player.heading+Math.sin(G.time*.5)*.55;
@@ -6815,7 +7026,8 @@
         dist:Math.round(dist2D(player.x,player.z,G.autoTarget.x,G.autoTarget.z))}:null};},
     setAuto:setAutoAim,
     props:function(){return dynamics.map(function(o){
-      return {kind:o.kind,x:o.x,z:o.z,hp:o.hp,alive:o.alive,
+      return {kind:o.kind,name:o.name,x:o.x,z:o.z,hp:o.hp,maxHp:o.maxHp,
+        alive:o.alive,rubble:!!o.rubble,stage:o.stage||0,reward:o.reward||0,
         foot:!!(o.foot&&o.foot.visible)};});},
     priority:function(){return G.priorityProp?G.priorityProp.name:null;},
     propMarkers:function(){return propMarkPool.filter(function(m){
