@@ -1005,6 +1005,112 @@
   #saveDeleteYes:active{background:rgba(120,54,30,.8)}
   #saveDeleteNo{color:#1c1f12;background:linear-gradient(180deg,rgba(216,188,106,.92),rgba(179,146,62,.92));border:1px solid #e8d28a}
   #saveDeleteNo:active{filter:brightness(1.12)}
+  /* ---------- v1-12a: field repair / title choice / result maintenance ---------- */
+  #fieldRepairBtn{right:calc(320px + env(safe-area-inset-right,0px));
+    bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #fieldRepairBtn.unavailable{filter:grayscale(.8) brightness(.6)}
+  #fieldRepairBtn.repairing{border-color:rgba(168,200,106,.95);color:#e6f2c8;
+    background:linear-gradient(180deg,rgba(84,96,52,.72),rgba(52,62,34,.72))}
+  body.app-short:not(.app-portrait) #fieldRepairBtn{
+    right:calc(294px + env(safe-area-inset-right,0px));
+    bottom:calc(180px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.app-portrait #fieldRepairBtn{
+    right:calc(268px + env(safe-area-inset-right,0px));
+    bottom:calc(212px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #repairMark{position:absolute;width:96px;margin:-60px 0 0 -48px;text-align:center;
+    pointer-events:none;opacity:0;transition:opacity .15s;z-index:5}
+  #repairMark.on{opacity:1}
+  #repairMarkLabel{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;
+    color:#cfe09a;text-shadow:0 1px 3px #000}
+  #repairMarkBar{display:block;height:6px;margin-top:3px;background:rgba(20,22,15,.65);
+    border:1px solid rgba(168,200,106,.8)}
+  #repairMarkFill{display:block;height:100%;width:0%;background:#a8c86a}
+  #titleNewBtn{width:min(340px,100%);min-height:52px;padding:10px;font-size:17px;
+    font-weight:800;letter-spacing:.14em;font-family:inherit;color:#f0d488;
+    background:rgba(18,21,14,.55);border:1px solid rgba(240,212,136,.7);
+    cursor:pointer;touch-action:manipulation;text-shadow:0 1px 3px rgba(0,0,0,.85)}
+  #titleNewBtn:active{background:rgba(48,54,36,.8)}
+  #titleNewBtn[hidden]{display:none}
+  body.app-short:not(.app-portrait) #titleNewBtn{min-height:44px;font-size:15px}
+  #resultMaint{font-size:12px;font-weight:700;color:#d8d2b2;text-align:center;line-height:1.4}
+  #resultMaint b{color:#f0d488;font-variant-numeric:tabular-nums}
+  #resultMaintBtns{display:flex;gap:8px;flex:none}
+  #resultMaintBtns .subBtn{flex:1;margin-top:0;padding:11px 4px;letter-spacing:.04em;min-width:0}
+  #resultRepairBtn:disabled{filter:grayscale(.8) brightness(.6);cursor:default}
+  body:not(.app-portrait) #resultMaintBtns{flex-direction:column}
+  body.app-short #resultMaintBtns .subBtn{padding:7px 4px;min-height:36px;font-size:12.5px}
+  body.app-low:not(.app-portrait) #resultBtns #againBtn{min-height:60px}
+  body.app-tiny:not(.app-portrait) #resultBtns #againBtn{min-height:48px}
+  body.app-verylow:not(.app-portrait) #resultMaint{display:none}
+  body.app-portrait.app-short #resultMaint{display:none}
+  body.app-portrait.app-short #resultMaintBtns .subBtn{min-height:34px;padding:6px 4px}
+  /* ---------- v1-12b: battle HUD band moves to the bottom ----------
+     The objective / HP / credit / reload band sat on the firing line
+     (mid-screen in portrait, wide across the lower centre in
+     landscape). It is now a compact two-row band anchored to the
+     bottom edge, in the space between the sticks: row 1 objective +
+     capture gauge, row 2 HP bar + number + credits beside the reload
+     bar. Portrait raises the whole control cluster by ~58px to free
+     the bottom strip; the band stays clear of sticks and buttons in
+     portrait, landscape and the rotated view alike. */
+  #infoBand{left:50%;transform:translateX(-50%);
+    bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(460px,calc(100% - 296px));padding:4px 10px 5px;
+    display:grid;grid-template-columns:minmax(0,1fr) auto;
+    column-gap:10px;align-items:center}
+  #objectiveRow{grid-column:1/-1;min-width:0;gap:8px}
+  #objectiveText{font-size:12.5px;flex:0 1 auto;min-width:0;
+    overflow:hidden;text-overflow:ellipsis}
+  #objectiveSub{font-size:10px;min-width:0}
+  #captureWrap{grid-column:1/-1;height:5px;margin-top:3px}
+  #bossWrap,#escortWrap{grid-column:1/-1;margin-top:3px}
+  #statusRow{margin-top:4px;gap:6px;min-width:0}
+  #hpBarWrap{min-width:22px;height:10px}
+  #hpNum{font-size:14px;min-width:28px}
+  #creditRow{font-size:12px}
+  #reloadWrap{margin-top:4px;gap:6px}
+  #reloadLabel{font-size:9.5px;min-width:58px}
+  #reloadBarWrap{width:74px;flex:none;height:6px}
+  body.app-narrow:not(.app-portrait) #infoBand{left:50%;
+    width:min(460px,calc(100% - 296px));padding:5px 9px 6px}
+  body.app-narrow:not(.app-portrait) #reloadLabel{display:none}
+  body.app-narrow:not(.app-portrait) #reloadBarWrap{width:52px}
+  body.app-narrow:not(.app-portrait) #objectiveText{font-size:12px}
+  /* portrait: cluster up, band in the freed bottom strip */
+  body.app-portrait #infoBand{left:50%;
+    bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(430px,calc(100% - 16px))}
+  body.app-portrait #objectiveRow{flex-wrap:nowrap}
+  body.app-portrait #objectiveSub{flex:1 1 auto}
+  body.app-portrait #objectiveText{font-size:12px}
+  body.app-portrait #creditRow small{display:none}
+  body.app-portrait #hpNum{min-width:24px}
+  body.app-portrait #reloadBarWrap{width:56px}
+  body.app-portrait #reloadLabel{min-width:54px}
+  body.app-portrait #joyBase{
+    bottom:calc(82px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.app-portrait #aimBase{
+    bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.app-portrait #fireBtn{
+    bottom:calc(180px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.app-portrait #autoBtn{
+    bottom:calc(216px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.app-portrait #smokeBtn,body.app-portrait #missileBtn,
+  body.app-portrait #fieldRepairBtn{
+    bottom:calc(274px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.app-portrait #controlGuide{
+    bottom:calc(450px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.app-portrait #radio{
+    bottom:calc(510px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.app-portrait #toast{
+    bottom:calc(568px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* short portrait: transient plates stay inside the frame */
+  body.app-portrait.app-short #controlGuide{
+    bottom:calc(352px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.app-portrait.app-short #radio{
+    bottom:calc(404px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.app-portrait.app-short #toast{
+    bottom:calc(456px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 </style>
 </head>
 <body>
@@ -1028,6 +1134,7 @@
       <div id="reloadWrap"><span id="reloadLabel">主砲 装填完了</span><div id="reloadBarWrap"><div id="reloadBar" class="ready"></div></div></div>
     </div>
     <div id="propMarkers"></div>
+    <div id="repairMark"><span id="repairMarkLabel">修理中</span><span id="repairMarkBar"><i id="repairMarkFill"></i></span></div>
     <div id="toast" class="plate"></div>
     <div id="radio" class="plate"></div>
     <div id="crosshair">
@@ -1049,13 +1156,14 @@
     <div id="aimBase"><div id="aimLabel">砲塔・照準</div><div id="aimKnob"></div></div>
     <button id="smokeBtn" class="ctlBtn equipBtn" type="button">煙幕<small id="smokeState">準備完了</small></button>
     <button id="missileBtn" class="ctlBtn equipBtn" type="button">ミサイル<small id="missileState">残り 3</small></button>
+    <button id="fieldRepairBtn" class="ctlBtn equipBtn" type="button">修理<small id="fieldRepairState">満タン</small></button>
     <button id="autoBtn" class="ctlBtn on" type="button" aria-pressed="true">AUTO ON</button>
     <button id="fireBtn" class="ctlBtn" type="button">発射<small>主砲</small></button>
     <button id="battleBgmBtn" class="cornerBtn bgmBtn" type="button" title="BGMとセリフ読み上げの切替（効果音は残る）">♪ BGM+声</button>
     <div id="battleCornerBtns" class="cornerBtns"><button id="fsBtn" class="cornerBtn" type="button">全画面</button><button id="rotateBtn" class="cornerBtn" type="button">横画面</button><button id="camResetBtn" class="cornerBtn" type="button" aria-label="視点を元に戻す">視点</button><button id="exitBtn" class="cornerBtn" type="button" aria-label="出撃を中止して格納庫へ戻る">✕</button></div>
     <button id="camLeftBtn" class="camArrow" type="button" aria-label="視点を左へ回す"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M16 46 A21 21 0 1 1 45 19"/><path d="M54 28 L41 29 L45 16 Z" fill="currentColor" stroke="none"/></svg></button>
     <button id="camRightBtn" class="camArrow" type="button" aria-label="視点を右へ回す"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M16 46 A21 21 0 1 1 45 19"/><path d="M54 28 L41 29 L45 16 Z" fill="currentColor" stroke="none"/></svg></button>
-    <div id="controlGuide" class="plate">左スティック：<b>移動</b>　右スティック：<b>砲塔</b>　ボタン：<b>発射</b>　背景ドラッグ／左右の矢印：<b>視点回転</b></div>
+    <div id="controlGuide" class="plate">左スティック：<b>移動</b>　右スティック：<b>砲塔</b>　ボタン：<b>発射</b>　修理ボタン：<b>資金で耐久回復</b>（4秒・無防備、移動で中断）　背景ドラッグ／左右の矢印：<b>視点回転</b></div>
   </div>
 
   <div id="hangar" class="overlay">
@@ -1105,7 +1213,7 @@
           <div class="ctlCell aimCell"><div class="stickIcon"></div><div class="ctlName">右スティック</div><div class="ctlSub">砲塔・照準</div></div>
           <div class="ctlCell"><div class="fireIcon">発射</div><div class="ctlName">発射ボタン</div><div class="ctlSub">主砲</div></div>
         </div>
-        <div class="howto">AUTO ONで砲塔が最寄りの敵を追う。右スティックを倒せば手動照準が優先。敵や地面の<b>タップ</b>でも照準できる。<br>画面の何もない所を<b>左右にドラッグ</b>、または画面左右端の<b>回転矢印</b>（タップで少し、長押しで回転継続）で視点回転（裏へ回った時に見渡せる）。<b>ダブルタップ</b>か左上の「視点」ボタンで元に戻る。黄色い境界帯の外と、足元に色面のある障害物は通れない。<span class="pcOnly"><br>PC：<b>WASD</b> 移動、マウス照準、クリック／Space 発射、Q 煙幕、E ミサイル</span></div>
+        <div class="howto">AUTO ONで砲塔が最寄りの敵を追う。右スティックを倒せば手動照準が優先。敵や地面の<b>タップ</b>でも照準できる。<br>画面の何もない所を<b>左右にドラッグ</b>、または画面左右端の<b>回転矢印</b>（タップで少し、長押しで回転継続）で視点回転（裏へ回った時に見渡せる）。<b>ダブルタップ</b>か左上の「視点」ボタンで元に戻る。黄色い境界帯の外と、足元に色面のある障害物は通れない。戦闘中の<b>修理ボタン</b>で資金を使って耐久を回復できる（最大の半分・4秒停止して無防備、移動スティックで中断、再使用30秒。作戦マップの修理より割高）。<span class="pcOnly"><br>PC：<b>WASD</b> 移動、マウス照準、クリック／Space 発射、Q 煙幕、E ミサイル、R 修理</span></div>
       </div>
     </div>
   </div>
@@ -1117,7 +1225,7 @@
       <div id="resultTitle">制圧完了</div>
       <div id="resultSub"></div>
       <div id="resultBreakdown"></div>
-      <div id="resultBtns"><button id="againBtn" class="bigBtn" type="button">作戦マップへ</button><button id="resultContractsBtn" class="subBtn" type="button">契約一覧へ</button></div>
+      <div id="resultBtns"><button id="againBtn" class="bigBtn" type="button">作戦マップへ</button><div id="resultMaint"></div><div id="resultMaintBtns"><button id="resultRepairBtn" class="subBtn" type="button">修理する</button><button id="resultShopBtn" class="subBtn" type="button">装備ショップ</button></div><button id="resultContractsBtn" class="subBtn" type="button">契約一覧へ</button></div>
     </div>
   </div>
 
@@ -1152,6 +1260,7 @@
       <div id="titleEn">STEEL MERCENARY</div>
       <p id="titleSub">仕事は<b>3つの契約</b>。渓谷、夜間、港湾を制圧し、<br>最後の要塞への道を切り開け。</p>
       <button id="titleStartBtn" class="bigBtn" type="button">タップして開始</button>
+      <button id="titleNewBtn" type="button" hidden>新しくスタート</button>
       <p id="titleNote">開始するとオープニングムービーが音声付きで流れます（スキップ可）。</p>
       <button id="titleSaveDelBtn" type="button" hidden>セーブ削除</button>
     </div>
@@ -1185,7 +1294,7 @@
 
   <div id="rotateHint" class="plate">横持ち推奨。縦のままなら右上の「横画面」ボタン</div>
   <div id="sysMsg"></div>
-  <div id="version">v1-11b</div>
+  <div id="version">v1-12b</div>
   <div id="errBox"><div class="inner">
     <h2>読み込みに失敗しました</h2>
     <p id="errMsg">3Dライブラリを読み込めませんでした。通信環境を確認して、ページを再読み込みしてください。</p>
@@ -2892,6 +3001,7 @@
     aimAngle:Math.PI, aimDist:30,
     reload:0, reloadTime:1.55,
     smokeCd:0, smokeCdTime:18, smokeActive:0,
+    fieldRepair:0, fieldRepairCd:0, fieldRepairHeal:0, fieldRepairSpent:0,
     missilesLeft:3, lockTarget:null, lockTimer:0,
     capture:0, captureNeed:12, capturing:false, contested:false,
     kills:0, earned:0, damageTaken:0,
@@ -3167,8 +3277,13 @@
     b.querySelector('.toggleState').textContent=G.equipSmoke?'装備':'なし';
     player.parts.smokeG.visible=G.equipSmoke;
   }
+  var saveConfirmMode='delete'; // 'delete' | 'new' (v1-12a title choice)
   function openSaveConfirm(){
     guardClicks();
+    saveConfirmMode='delete';
+    $('saveTitle').textContent='セーブデータを削除しますか？';
+    $('saveSub').textContent='クレジット・強化・作戦の進行がすべて初期状態に戻ります。';
+    $('saveDeleteYes').textContent='削除する';
     $('saveConfirm').classList.add('on');
     var no=$('saveDeleteNo');
     if(no&&no.focus)no.focus({preventScroll:true});
@@ -3270,6 +3385,8 @@
     crosshair:$('crosshair'),lockMark:$('lockMark'),dmgVignette:$('dmgVignette'),
     fireBtn:$('fireBtn'),smokeBtn:$('smokeBtn'),missileBtn:$('missileBtn'),
     smokeState:$('smokeState'),missileState:$('missileState'),
+    fieldRepairBtn:$('fieldRepairBtn'),fieldRepairState:$('fieldRepairState'),
+    repairMark:$('repairMark'),repairMarkFill:$('repairMarkFill'),
     minimap:$('minimap').getContext('2d'), controlGuide:$('controlGuide')
   };
   function toast(msg){
@@ -3425,6 +3542,7 @@
     SFX.explosion(u.kind!=='drone');
     if(u.aimLine)u.aimLine.visible=false;
     if(u===player){
+      G.fieldRepair=0; G.fieldRepairHeal=0;
       player.group.visible=true;
       setTimeout(function(){ if(G.state==='playing')endMission(false); },1400);
       radio('味方戦車','こちら03。07がやられた…！撤退する！',true);
@@ -3574,6 +3692,7 @@
   }
   function playerFire(){
     if(G.state!=='playing'||G.paused||!player.alive)return;
+    if(G.fieldRepair>0){ toast('修理中は射撃できない'); SFX.denied(); return; }
     if(G.reload>0){ return; }
     G.reload=G.reloadTime;
     player.recoil=1;
@@ -3665,6 +3784,7 @@
   }
   function useMissile(){
     if(G.state!=='playing'||G.paused||!G.equipMissile||!G.shop.missile)return;
+    if(G.fieldRepair>0){ toast('修理中はミサイルを撃てない'); SFX.denied(); return; }
     if(G.missilesLeft<=0){toast('ミサイル残弾なし');SFX.denied();return;}
     if(G.lockTimer>0)return;
     var target=missileCandidate();
@@ -3686,6 +3806,112 @@
     zoneRing.scale.setScalar(r/14); zoneFill.scale.setScalar(r/14);
   }
   function repairCost(){ return Math.ceil(Math.max(0,player.maxHp-player.hp)*REPAIR_PER_HP); }
+  /* ================= v1-12a: field repair (paid, mid-battle) =================
+     4 seconds stopped and defenseless (no move / main gun / missile,
+     hits still land) to restore up to half of max HP. Pricier than the
+     hangar repair (8 Cr/HP, min 200, vs 6 Cr/HP) and on a 30s cooldown.
+     The fee is paid up front: moving the stick (or tapping the button
+     again) interrupts with no refund, healed HP stays. Aborting the
+     sortie does not refund it either (see abortMission). */
+  var FIELD_REPAIR_TIME=4, FIELD_REPAIR_CD=30,
+      FIELD_REPAIR_PER_HP=8, FIELD_REPAIR_MIN=200;
+  function fieldRepairPlan(){
+    var heal=Math.min(Math.ceil(player.maxHp*.5),
+      Math.max(0,player.maxHp-player.hp));
+    return {heal:heal,
+      cost:Math.max(FIELD_REPAIR_MIN,Math.ceil(heal*FIELD_REPAIR_PER_HP))};
+  }
+  function moveInputMag(){
+    if(joy.id!==null)
+      return Math.sqrt(G.moveVec.x*G.moveVec.x+G.moveVec.z*G.moveVec.z);
+    var mx=(G.keys.KeyD||G.keys.ArrowRight?1:0)-(G.keys.KeyA||G.keys.ArrowLeft?1:0);
+    var mz=(G.keys.KeyS||G.keys.ArrowDown?1:0)-(G.keys.KeyW||G.keys.ArrowUp?1:0);
+    return Math.min(1,Math.sqrt(mx*mx+mz*mz));
+  }
+  var fieldRepairLabel='';
+  function updateFieldRepairBtn(){
+    if(!el.fieldRepairBtn)return;
+    var label, cls='';
+    if(G.fieldRepair>0){
+      label='修理中 '+Math.ceil(G.fieldRepair)+'秒'; cls='repairing';
+    }else if(G.fieldRepairCd>0){
+      label='再使用 '+Math.ceil(G.fieldRepairCd)+'秒'; cls='unavailable';
+    }else{
+      var plan=fieldRepairPlan();
+      if(plan.heal<=0.01){ label='満タン'; cls='unavailable'; }
+      else{
+        label=fmt(plan.cost)+'Cr';
+        if(G.credits<plan.cost)cls='unavailable';
+      }
+    }
+    if(label!==fieldRepairLabel){
+      fieldRepairLabel=label;
+      el.fieldRepairState.textContent=label;
+    }
+    el.fieldRepairBtn.classList.toggle('repairing',cls==='repairing');
+    el.fieldRepairBtn.classList.toggle('unavailable',cls==='unavailable');
+  }
+  function finishFieldRepair(msg,ok){
+    G.fieldRepair=0; G.fieldRepairHeal=0;
+    G.fieldRepairCd=FIELD_REPAIR_CD;
+    if(msg)toast(msg);
+    if(ok)SFX.lock(); else SFX.denied();
+    updateFieldRepairBtn();
+  }
+  function useFieldRepair(){
+    if(G.state!=='playing'||G.paused||!player.alive)return;
+    if(G.fieldRepair>0){
+      finishFieldRepair('修理を中断した（費用は戻らない）',false); return;
+    }
+    if(G.fieldRepairCd>0){
+      toast('修理は再使用まであと'+Math.ceil(G.fieldRepairCd)+'秒');
+      SFX.denied(); return;
+    }
+    var plan=fieldRepairPlan();
+    if(plan.heal<=0.01){ toast('耐久は満タンです'); SFX.denied(); return; }
+    if(G.credits<plan.cost){
+      toast('クレジット不足（修理に'+fmt(plan.cost)+' Cr必要）');
+      SFX.denied(); return;
+    }
+    if(G.lockTimer>0){
+      toast('ミサイル発射中は修理できない'); SFX.denied(); return;
+    }
+    if(moveInputMag()>0.35){
+      toast('停止してから修理してください'); SFX.denied(); return;
+    }
+    G.credits-=plan.cost; G.fieldRepairSpent+=plan.cost;
+    G.fieldRepair=FIELD_REPAIR_TIME; G.fieldRepairHeal=plan.heal;
+    player.speed=0;
+    updateCredits(); SFX.lock();
+    toast('修理開始（-'+fmt(plan.cost)+' Cr）移動・射撃不可');
+    updateFieldRepairBtn();
+  }
+  function updateFieldRepair(dt){
+    if(G.fieldRepairCd>0)
+      G.fieldRepairCd=Math.max(0,G.fieldRepairCd-dt);
+    if(G.fieldRepair>0){
+      if(!player.alive){
+        G.fieldRepair=0; G.fieldRepairHeal=0;
+      }else if(moveInputMag()>0.35){
+        finishFieldRepair('修理を中断した（費用は戻らない）',false);
+      }else{
+        var step=Math.min(dt,G.fieldRepair);
+        player.hp=Math.min(player.maxHp,
+          player.hp+G.fieldRepairHeal/FIELD_REPAIR_TIME*step);
+        G.fieldRepair-=dt;
+        updateHp();
+        if(Math.random()<dt*12)
+          spawnParticle(player.x+rand(-2.2,2.2),rand(.8,2.4),
+            player.z+rand(-2.2,2.2),
+            {color:0xffd070,vx:rand(-1,1),vz:rand(-1,1),vy:rand(1,2.4),
+             size:rand(.7,1.3),life:rand(.3,.6),grow:1,opacity:.9,drag:1});
+        if(G.fieldRepair<=0)
+          finishFieldRepair('修理完了（耐久 '+
+            Math.max(0,Math.ceil(player.hp))+'）',true);
+      }
+    }
+    updateFieldRepairBtn();
+  }
   function updateBossBar(){
     var show=(G.opId==='fortress'&&G.missionType==='final'&&boss.alive&&G.state==='playing');
     $('bossWrap').classList.toggle('on',!!show);
@@ -3897,6 +4123,8 @@
     el.crosshair.classList.add('on');
     el.smokeBtn.style.display=G.equipSmoke?'':'none';
     el.missileBtn.style.display=G.equipMissile?'':'none';
+    G.fieldRepair=0; G.fieldRepairCd=0; G.fieldRepairHeal=0;
+    G.fieldRepairSpent=0; updateFieldRepairBtn();
     G.tapAimAngle=null;
     el.controlGuide.classList.add('on'); G.guideTimer=5;
     if(retreat){
@@ -3923,6 +4151,8 @@
     if(G.state!=='playing')return;
     if(G.paused){ setTimeout(function(){endMission(won,reason);},300); return; }
     G.state=won?'clear':'fail';
+    G.fieldRepair=0; G.fieldRepairHeal=0;
+    el.repairMark.classList.remove('on');
     document.body.classList.remove('playing');
     el.hud.classList.remove('on'); // result panel carries the numbers now
     el.controls.classList.remove('on');
@@ -4023,9 +4253,9 @@
     if(hpBonus>0)rows.push(['無傷ボーナス',fmt(hpBonus)+' Cr']);
     if(earlyBonus>0)rows.push(['早期突入ボーナス',fmt(earlyBonus)+' Cr']);
     rows.push(['合計獲得',fmt(G.earned)+' Cr','total']);
-    rows.push(['所持クレジット',fmt(G.credits)+' Cr']);
-    rows.push(['被弾ダメージ',Math.round(G.damageTaken)+'（耐久 '+Math.max(0,Math.ceil(player.hp))+'）']);
-    rows.push(['修理費見込み',repairText]);
+    rows.push(['所持クレジット',fmt(G.credits)+' Cr','','resultCreditRow']);
+    rows.push(['被弾ダメージ',Math.round(G.damageTaken)+'（耐久 '+Math.max(0,Math.ceil(player.hp))+'）','','resultHpRow']);
+    rows.push(['修理費見込み',repairText,'','resultRepairRow']);
     rows.push(['仲間部隊',retreat?'―（撤退戦）':(allyWin?'勝利':'敗北')+'（勝率 '+allyChance+'%）']);
     rows.push(['戦況',retreat?('味方優勢指数 '+G.op.momentum):
       (momentumBefore+' → '+G.op.momentum+'（'+(G.op.momentum-momentumBefore>=0?'+':'')+(G.op.momentum-momentumBefore)+'）')]);
@@ -4040,7 +4270,7 @@
     if(allOpsCleared()&&G.opId==='fortress'&&won&&G.missionNode===3)rows.push(['全作戦','全作戦制圧']);
     rows.push(['次',nextText]);
     $('resultBreakdown').innerHTML=rows.map(function(r){
-      return '<div class="breakRow'+(r[2]?' total':'')+'"><span class="bk">'+r[0]+
+      return '<div class="breakRow'+(r[2]?' total':'')+'"'+(r[3]?' id="'+r[3]+'"':'')+'><span class="bk">'+r[0]+
         '</span><span class="bv">'+r[1]+'</span></div>';
     }).join('');
     updateCredits();
@@ -4068,6 +4298,7 @@
   }
   function showResult(){
     refreshBGM(); // result screen returns to the menu track
+    updateResultMaint();
     $('result').classList.add('on');
     if(G.justUnlocked){
       G.justUnlocked=false;
@@ -4121,7 +4352,10 @@
     if(G.state!=='playing')return;
     G.paused=false;
     $('quitConfirm').classList.remove('on');
-    G.credits=G.creditsAtSortie; // equipment choices stay as selected
+    // sortie rewards are lost, but field-repair fees stay spent
+    G.credits=Math.max(0,G.creditsAtSortie-G.fieldRepairSpent);
+    G.fieldRepair=0; G.fieldRepairHeal=0;
+    el.repairMark.classList.remove('on');
     backToHangar();
     sysMsg('出撃を中止しました');
     saveGame(); // v1-11a
@@ -4256,10 +4490,37 @@
     }else if(player.hp<player.maxHp/2){
       player.hp=player.maxHp/2;
       sysMsg('部隊負担で耐久半分まで修理した');
-    }else{ SFX.denied(); return; }
+    }else{
+      SFX.denied();
+      sysMsg('クレジット不足（修理に'+fmt(cost)+' Cr必要）');
+      return;
+    }
     SFX.captureDone();
-    updateHp(); updateCredits(); updateHangar();
+    updateHp(); updateCredits(); updateHangar(); updateResultMaint();
     saveGame(); // v1-11a
+  }
+  /* v1-12a: maintenance straight from the result screen — same full
+     repair and price as the hangar, plus the shop with a return trip
+     to the result. The status line and the breakdown rows that carry
+     HP / credits / repair estimate refresh in place. */
+  function updateResultMaint(){
+    var btn=$('resultRepairBtn'); if(!btn)return;
+    var cost=repairCost(), full=player.hp>=player.maxHp;
+    btn.disabled=full;
+    btn.textContent=full?'修理不要':repairLabel(cost);
+    var st=$('resultMaint');
+    if(st)st.innerHTML='耐久 <b>'+Math.max(0,Math.ceil(player.hp))+' / '+
+      player.maxHp+'</b>　クレジット <b>'+fmt(G.credits)+' Cr</b>';
+    var cr=$('resultCreditRow');
+    if(cr)cr.querySelector('.bv').textContent=fmt(G.credits)+' Cr';
+    var hr=$('resultHpRow');
+    if(hr)hr.querySelector('.bv').textContent=Math.round(G.damageTaken)+
+      '（耐久 '+Math.max(0,Math.ceil(player.hp))+'）';
+    var rr=$('resultRepairRow');
+    if(rr)rr.querySelector('.bv').textContent=full?'修理不要':
+      (G.credits>=cost?fmt(cost)+' Cr':
+        (player.hp<player.maxHp/2?'部隊負担で半分まで無料':
+          'クレジット不足（'+fmt(cost)+' Cr）'));
   }
   function newOperation(){
     initAudio();
@@ -4475,14 +4736,15 @@
       SFX.captureDone();
       sysMsg(def.name+'を Lv'+(lv+1)+' に強化した（-'+fmt(def.prices[lv])+' Cr）');
     }
-    updateCredits(); updateHangar(); renderShop();
+    updateCredits(); updateHangar(); renderShop(); updateResultMaint();
     saveGame(); // v1-11a: purchase is a save milestone
   }
   function openShop(from){
     guardClicks();
     initAudio(); SFX.lock();
-    G.shopReturn=(from==='contracts')?'contracts':'hangar';
+    G.shopReturn=(from==='contracts'||from==='result')?from:'hangar';
     $('contracts').classList.remove('on');
+    if(from==='result')$('result').classList.remove('on');
     renderShop();
     document.body.classList.add('shopOpen');
     $('shop').classList.add('on');
@@ -4493,6 +4755,10 @@
     document.body.classList.remove('shopOpen');
     $('shop').classList.remove('on');
     if(G.shopReturn==='contracts')openContracts();
+    else if(G.shopReturn==='result'){
+      updateResultMaint();
+      $('result').classList.add('on');
+    }
     else updateHangar();
   }
   (function(){
@@ -4592,6 +4858,8 @@
     });
   })();
   bindTap($('repairBtn'),doRepair);
+  bindTap($('resultRepairBtn'),doRepair);
+  bindTap($('resultShopBtn'),function(){ openShop('result'); });
   bindTap($('againBtn'),backToHangar);
   bindTap($('hangarContractsBtn'),openContracts);
   bindTap($('resultContractsBtn'),function(){
@@ -4920,15 +5188,45 @@
      plays the opening as before. Either way the tap unlocks audio. */
   function updateTitleStart(){
     var btn=$('titleStartBtn'), note=$('titleNote'), del=$('titleSaveDelBtn');
+    var newBtn=$('titleNewBtn');
     if(hasContinue()){
       btn.textContent='つづきから';
-      note.textContent='セーブデータから再開します。OPは契約一覧の「OP再生」でいつでも見られます。';
+      note.textContent='「つづきから」はセーブデータで再開。「新しくスタート」はセーブを上書きして最初から（OP再生）。';
       if(del)del.hidden=false;
+      if(newBtn)newBtn.hidden=false;
     }else{
       btn.textContent='タップして開始';
       note.textContent='開始するとオープニングムービーが音声付きで流れます（スキップ可）。';
       if(del)del.hidden=true;
+      if(newBtn)newBtn.hidden=true;
     }
+  }
+  /* v1-12a: new game from the title. Confirm first (the save is
+     overwritten), then reset everything and play the OP. The tap that
+     confirms is the audio-unlock gesture, same as the start tap. The
+     sound-mode preference survives the reset. */
+  function openNewGameConfirm(){
+    guardClicks();
+    saveConfirmMode='new';
+    $('saveTitle').textContent='新しくスタートしますか？';
+    $('saveSub').textContent='セーブデータ（クレジット・強化・作戦の進行）は上書きされ、最初から始まります。';
+    $('saveDeleteYes').textContent='上書きして開始';
+    $('saveConfirm').classList.add('on');
+    var no=$('saveDeleteNo');
+    if(no&&no.focus)no.focus({preventScroll:true});
+  }
+  function startNewGame(){
+    if(titleStarted)return;
+    unlockAudio(); // resume AudioContext + prime the voice element
+    var sm=soundMode;
+    deleteSave(); // full reset; title still up, titleStarted still false
+    soundMode=sm; updateSoundButtons();
+    titleStarted=true;
+    $('titleScreen').classList.remove('on');
+    guardClicks();
+    opSeen=true;
+    saveGame(); // fresh save from here on
+    playMovie('opening',function(){ backToHangar(); });
   }
   function startFromTitle(){
     if(titleStarted)return;
@@ -4947,6 +5245,7 @@
     playMovie('opening',function(){ backToHangar(); });
   }
   bindTap($('titleStartBtn'),startFromTitle);
+  bindTap($('titleNewBtn'),openNewGameConfirm);
   bindTap($('titleSaveDelBtn'),openSaveConfirm);
   bindTap($('contractsSaveDelBtn'),openSaveConfirm);
   bindTap($('saveDeleteNo'),function(){
@@ -4954,10 +5253,11 @@
   });
   bindTap($('saveDeleteYes'),function(){
     $('saveConfirm').classList.remove('on');
-    deleteSave();
+    if(saveConfirmMode==='new')startNewGame();
+    else deleteSave();
   });
   $('titleScreen').addEventListener('pointerdown',function(e){
-    if(e.target.closest&&e.target.closest('#titleBgmBtn,#titleRotateBtn,#titleSaveDelBtn'))
+    if(e.target.closest&&e.target.closest('#titleBgmBtn,#titleRotateBtn,#titleSaveDelBtn,#titleNewBtn'))
       return; // sound / rotate / save-delete work without starting
     e.preventDefault();
     startFromTitle();
@@ -5273,6 +5573,7 @@
   });
   bindButton(el.smokeBtn,useSmoke);
   bindButton(el.missileBtn,useMissile);
+  bindButton(el.fieldRepairBtn,useFieldRepair);
   bindButton($('camResetBtn'),function(){
     resetCamYaw(); toast('視点リセット');
   });
@@ -5309,6 +5610,10 @@
     if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.code)>=0)e.preventDefault();
     initAudio();
     if(!titleStarted&&$('titleScreen').classList.contains('on')){
+      if($('saveConfirm').classList.contains('on')){
+        if(e.code==='Escape')$('saveConfirm').classList.remove('on');
+        return; // confirm dialog owns the keys; never start behind it
+      }
       if(e.code==='Space'||e.code==='Enter')startFromTitle();
       return;
     }
@@ -5331,6 +5636,7 @@
       if(e.code==='Space'&&!e.repeat)playerFire();
       if(e.code==='KeyQ'&&!e.repeat)useSmoke();
       if(e.code==='KeyE'&&!e.repeat)useMissile();
+      if(e.code==='KeyR'&&!e.repeat)useFieldRepair();
     }else if(e.code==='Enter'||e.code==='Space'){
       if(G.state==='hangar'){ sortieAction(); }
       else if(G.state==='clear'||G.state==='fail')backToHangar();
@@ -5491,7 +5797,8 @@
       if(l>1){mx/=l;mz/=l;}
     }
     var mag=Math.sqrt(mx*mx+mz*mz);
-    if(mag>.12){
+    if(G.fieldRepair>0)player.speed=0; // stopped while repairing
+    else if(mag>.12){
       var mw=screenToWorld(mx,mz);
       var desired=Math.atan2(mw.x,mw.z);
       player.heading=angleLerp(player.heading,desired,dt*3.4*G.turnMul);
@@ -5950,6 +6257,7 @@
   }
 
   function updateTimers(dt){
+    updateFieldRepair(dt);
     if(G.reload>0)G.reload=Math.max(0,G.reload-dt);
     if(G.smokeCd>0)G.smokeCd=Math.max(0,G.smokeCd-dt);
     if(G.smokeActive>0){
@@ -6018,6 +6326,7 @@
   }
   function updateMarkers(){
     if(G.state!=='playing'){
+      el.repairMark.classList.remove('on');
       el.crosshair.classList.remove('on');el.lockMark.classList.remove('on');
       aimGuide.visible=false;aimMarker.visible=false;G.aimOnTarget=false;
       propMarkPool.forEach(function(m){m.classList.remove('on');});
@@ -6040,6 +6349,13 @@
       }else m.classList.remove('on');
     });
     for(;mi<propMarkPool.length;mi++)propMarkPool[mi].classList.remove('on');
+    // field-repair progress above the hull
+    if(G.fieldRepair>0&&player.alive){
+      el.repairMark.classList.add('on');
+      placeMarker(el.repairMark,player.x,4.8,player.z);
+      el.repairMarkFill.style.width=
+        (clamp(1-G.fieldRepair/FIELD_REPAIR_TIME,0,1)*100)+'%';
+    }else el.repairMark.classList.remove('on');
     el.crosshair.classList.add('on');
     var ax=player.x+Math.sin(G.aimAngle)*G.aimDist;
     var az=player.z+Math.cos(G.aimAngle)*G.aimDist;
@@ -6217,6 +6533,12 @@
   // expose a tiny handle for automated checks
   window.__tankGame={state:function(){return G.state;},start:startMission,
     fire:playerFire,smoke:useSmoke,missile:useMissile,
+    fieldRepair:useFieldRepair,
+    fieldRepairState:function(){return {active:G.fieldRepair,
+      cd:G.fieldRepairCd,spent:G.fieldRepairSpent,
+      label:el.fieldRepairState.textContent,
+      btnClass:el.fieldRepairBtn.className,
+      markOn:el.repairMark.classList.contains('on')};},
     paused:function(){return G.paused;},
     quit:openQuitConfirm,abort:abortMission,resume:closeQuitConfirm,
     credits:function(){return G.credits;},player:function(){return {x:player.x,z:player.z,hp:player.hp,heading:player.heading};},
@@ -6245,7 +6567,11 @@
     title:function(){return $('titleScreen').classList.contains('on');},
     save:function(){return {exists:saveExists,opSeen:opSeen,
       hasContinue:hasContinue(),
-      startLabel:$('titleStartBtn').textContent};},
+      startLabel:$('titleStartBtn').textContent,
+      newBtnShown:!$('titleNewBtn').hidden,
+      confirmOn:$('saveConfirm').classList.contains('on'),
+      confirmMode:saveConfirmMode};},
+    newGameConfirm:openNewGameConfirm,startNewGame:startNewGame,
     saveNow:saveGame,deleteSave:deleteSave,
     startTitle:startFromTitle,
     skipMovie:function(){finishMovie();},
@@ -6289,8 +6615,8 @@
       x:e.x,z:e.z,hp:e.hp,alive:e.alive,vx:e.vx||0,vz:e.vz||0};});},
     forceAlly:function(win){G.forcedAlly=!!win;},
     finish:function(won,reason){endMission(!!won,reason);},
-    setHp:function(v){player.hp=clamp(v,0,player.maxHp);updateHp();updateHangar();},
-    setCredits:function(v){G.credits=Math.max(0,v);updateCredits();updateHangar();},
+    setHp:function(v){player.hp=clamp(v,0,player.maxHp);updateHp();updateHangar();updateFieldRepairBtn();updateResultMaint();},
+    setCredits:function(v){G.credits=Math.max(0,v);updateCredits();updateHangar();updateFieldRepairBtn();updateResultMaint();},
     teleport:function(x,z){player.x=x;player.z=z;},
     killTrucks:function(){trucks.slice().forEach(function(t){if(t.alive)damageUnit(t,999,'player');});},
     auto:function(){return {on:G.autoAim,
