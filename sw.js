@@ -1,4 +1,4 @@
-const CACHE = 'tank-mercenary-v1-12b';
+const CACHE = 'tank-mercenary-v1-13a';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

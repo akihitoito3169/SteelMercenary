@@ -1111,6 +1111,14 @@
     bottom:calc(404px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   body.app-portrait.app-short #toast{
     bottom:calc(456px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* ---------- v1-13a: replay a cleared node from the op map ----------
+     Cleared rows stay tappable (state reads 制圧済み・再挑戦可) while
+     the operation is running; the selected replay row returns to full
+     opacity so the choice reads clearly. During the retreat / after
+     the operation ends the rows lock again (existing .locked rules). */
+  .nodeBtn.cleared:not(.locked){cursor:pointer}
+  .nodeBtn.cleared.selected{opacity:1}
+  .nodeBtn.cleared:not(.locked) .nodeState{color:#cfe09a}
 </style>
 </head>
 <body>
@@ -1294,7 +1302,7 @@
 
   <div id="rotateHint" class="plate">横持ち推奨。縦のままなら右上の「横画面」ボタン</div>
   <div id="sysMsg"></div>
-  <div id="version">v1-12b</div>
+  <div id="version">v1-13a</div>
   <div id="errBox"><div class="inner">
     <h2>読み込みに失敗しました</h2>
     <p id="errMsg">3Dライブラリを読み込めませんでした。通信環境を確認して、ページを再読み込みしてください。</p>
@@ -3008,6 +3016,7 @@
     shake:0, time:0, radioTimer:0, toastTimer:0,
     // operation structure
     missionType:'capture', missionNode:0, earlyAssault:false,
+    replayNode:false, // v1-13a: sortie is a replay of a cleared node
     op:{nodeIndex:0,cleared:[false,false,false,false],momentum:50,
         selected:0,retreatNext:false,over:null,sorties:0},
     timeLeft:null, missionTime:0, objectivePct:0, zoneLabel:'検問所',
@@ -3160,6 +3169,13 @@
      start; the clear mark / last-op unlock stay, objective rewards pay
      70%, kill rewards stay at the normal rate. */
   function rewardMul(){ return G.replayOps[G.opId]?0.7:1; }
+  /* v1-13a: replaying one cleared node mid-operation pays the same
+     70% objective rate as a whole-operation replay (never stacked:
+     a cleared node inside a replay operation still pays 70%, not
+     49%). Kill / destruction rewards are never multiplied. */
+  function missionRewardMul(){
+    return (G.replayOps[G.opId]||G.replayNode)?0.7:1;
+  }
   function replayReady(def){
     return !!G.completedOps[def.id]&&!!G.ops[def.id].over;
   }
@@ -4104,7 +4120,11 @@
     if(player.hp<=0){ sysMsg('耐久が0です。先に修理してください'); SFX.denied(); return; }
     var retreat=G.op.retreatNext;
     G.missionNode=retreat?-1:G.op.selected;
-    G.earlyAssault=(!retreat&&G.op.selected===3&&G.op.nodeIndex<3);
+    G.earlyAssault=(!retreat&&G.op.selected===3&&G.op.nodeIndex<3&&
+      !G.op.cleared[3]);
+    // v1-13a: a cleared node selected on the map is a replay sortie —
+    // objective reward 70%, progression / momentum / ally battle frozen
+    G.replayNode=(!retreat&&!!G.op.cleared[G.op.selected]);
     var type=retreat?'retreat':NODES[G.op.selected].type;
     G.creditsAtSortie=G.credits; // aborting restores this, mid-mission rewards are lost
     G.paused=false;
@@ -4130,6 +4150,9 @@
     if(retreat){
       radio('司令','07、作戦は中止だ。03と共に南へ脱出しろ。生きて帰れ',true);
       toast('撤退戦開始');
+    }else if(G.replayNode){
+      radio('司令','07、制圧済み節点の再挑戦だ。稼いでこい。進行は変わらん',true);
+      toast('再挑戦：'+NODES[G.op.selected].short+'（目標報酬70%）');
     }else if(G.earlyAssault){
       radio('司令','早期突入だと？防衛は厚いぞ07。だが報酬は上乗せする',true);
       toast('早期突入：司令部制圧');
@@ -4164,11 +4187,12 @@
     $('bossWrap').classList.remove('on');
     barrageMarks.forEach(function(b){b.active=false;b.g.visible=false;});
     var retreat=(G.missionType==='retreat');
+    var replayNode=!!G.replayNode&&!retreat; // v1-13a
     var node=retreat?null:NODES[G.missionNode];
-    // rewards
+    // rewards (replay sortie: objective 70%, kill rewards unchanged)
     var objectiveReward=0,hpBonus=0,earlyBonus=0;
     if(won&&retreat)objectiveReward=Math.round((ally.alive?RETREAT_REWARD:RETREAT_REWARD/2)*rewardMul());
-    if(won&&node)objectiveReward=Math.round(node.reward*rewardMul());
+    if(won&&node)objectiveReward=Math.round(node.reward*missionRewardMul());
     if(won&&!retreat)hpBonus=Math.round(Math.max(0,player.hp)*4);
     if(won&&G.earlyAssault)earlyBonus=EARLY_BONUS;
     var bonusTotal=objectiveReward+hpBonus+earlyBonus;
@@ -4176,9 +4200,10 @@
     if(won)SFX.captureDone();
     if(won&&(G.missionType==='capture'||G.missionType==='final'))
       zoneRing.material.color.setHex(0xa8c86a);
-    // ally battle + momentum (not in the retreat itself)
+    // ally battle + momentum (not in the retreat itself, and frozen
+    // for a replay sortie so farming can never move the operation)
     var momentumBefore=G.op.momentum,allyWin=null,allyChance=null;
-    if(!retreat){
+    if(!retreat&&!replayNode){
       allyChance=allyWinChance(node);
       allyWin=(G.forcedAlly!==null)?G.forcedAlly:(Math.random()*100<allyChance);
       G.forcedAlly=null;
@@ -4193,6 +4218,14 @@
       G.op.retreatNext=false;
       G.op.over=won?'retreated':'failed';
       nextText=won?'作戦は途中終了（報酬は保持）':'作戦失敗';
+    }else if(replayNode){
+      // v1-13a: win or lose, progression never moves on a replay —
+      // cleared marks, the next node and the last-op unlock stay put.
+      // Selection stays on the replayed node (repair and go again, or
+      // tap the 次 node on the map to resume the operation).
+      G.op.selected=G.missionNode;
+      nextText='進行はそのまま'+(G.op.nodeIndex<4?
+        '（次：'+NODES[G.op.nodeIndex].name+'）':'');
     }else if(won){
       G.op.cleared[G.missionNode]=true;
       while(G.op.nodeIndex<4&&G.op.cleared[G.op.nodeIndex])G.op.nodeIndex++;
@@ -4208,25 +4241,27 @@
       G.op.selected=G.missionNode;
       nextText='再挑戦：'+node.name;
     }
-    if(!retreat&&allyWin===false&&G.op.momentum<=MOMENTUM_RETREAT&&!G.op.over){
+    if(!retreat&&!replayNode&&allyWin===false&&G.op.momentum<=MOMENTUM_RETREAT&&!G.op.over){
       G.op.retreatNext=true;
       nextText='仲間部隊大敗――次は撤退戦';
     }
     G.justUnlocked=(!wasUnlocked&&lastUnlocked());
-    G.lastResult={won:won,retreat:retreat,allyWin:allyWin,
+    G.lastResult={won:won,retreat:retreat,replayNode:replayNode,allyWin:allyWin,
       momentumBefore:momentumBefore,momentumAfter:G.op.momentum,nextText:nextText};
     // title / sub
     var t=$('resultTitle');
     var titles={capture:'制圧完了',raid:'襲撃成功',defense:'防衛成功',final:'作戦完了',
       depot:'襲撃成功',support:'救援成功',escort:'護衛成功',barrage:'突破成功',retreat:'撤退成功'};
-    if(won){ t.textContent=(G.opId==='fortress'&&G.missionType==='final')?'全作戦制圧':titles[G.missionType]; t.className='win'; }
+    if(won){ t.textContent=replayNode?'再挑戦成功':
+      (G.opId==='fortress'&&G.missionType==='final')?'全作戦制圧':titles[G.missionType]; t.className='win'; }
     else{
       t.className='lose';
       t.textContent=(player.hp<=0)?'自車大破':
         (reason==='timeout'?'時間切れ':(reason==='gauge'?'陣地陥落':
           (reason==='escort'?'護衛失敗':(retreat?'撤退失敗':'作戦失敗'))));
     }
-    $('resultKicker').textContent=retreat?'撤退戦 結果':(node.name+' 結果');
+    $('resultKicker').textContent=retreat?'撤退戦 結果':
+      (node.name+(replayNode?' 再挑戦':'')+' 結果');
     var subs={
       capture:'検問所は我々のものだ。',
       raid:'補給線は寸断した。司令部の敵は弱る。',
@@ -4247,7 +4282,8 @@
       (G.credits>=cost?fmt(cost)+' Cr':
         (player.hp<player.maxHp/2?'部隊負担で半分まで無料':'クレジット不足（'+fmt(cost)+' Cr）'));
     var rows=[
-      ['目標報酬'+(G.replayOps[G.opId]?'（周回70%）':''),fmt(objectiveReward)+' Cr'],
+      ['目標報酬'+(replayNode?'（再挑戦70%）':(G.replayOps[G.opId]?'（周回70%）':'')),
+        fmt(objectiveReward)+' Cr'],
       ['撃破・破壊報酬（'+G.kills+'件）',fmt(G.earnedKill)+' Cr']
     ];
     if(hpBonus>0)rows.push(['無傷ボーナス',fmt(hpBonus)+' Cr']);
@@ -4256,18 +4292,21 @@
     rows.push(['所持クレジット',fmt(G.credits)+' Cr','','resultCreditRow']);
     rows.push(['被弾ダメージ',Math.round(G.damageTaken)+'（耐久 '+Math.max(0,Math.ceil(player.hp))+'）','','resultHpRow']);
     rows.push(['修理費見込み',repairText,'','resultRepairRow']);
-    rows.push(['仲間部隊',retreat?'―（撤退戦）':(allyWin?'勝利':'敗北')+'（勝率 '+allyChance+'%）']);
+    rows.push(['仲間部隊',retreat?'―（撤退戦）':
+      replayNode?'―（再挑戦のため勝敗抽選なし）':
+      (allyWin?'勝利':'敗北')+'（勝率 '+allyChance+'%）']);
     rows.push(['戦況',retreat?('味方優勢指数 '+G.op.momentum):
+      replayNode?('味方優勢指数 '+G.op.momentum+'（再挑戦のため不変）'):
       (momentumBefore+' → '+G.op.momentum+'（'+(G.op.momentum-momentumBefore>=0?'+':'')+(G.op.momentum-momentumBefore)+'）')]);
     if(G.missionType==='support'){
-      rows.push(['救援選択',(G.supportSide==='left'?'左翼を救援（右翼に敵増援・戦況-6）':
-        '右翼を救援（左翼に敵増援・戦況-6）')]);
+      rows.push(['救援選択',(G.supportSide==='left'?'左翼を救援（右翼に敵増援':
+        '右翼を救援（左翼に敵増援')+(replayNode?'・戦況は不変）':'・戦況-6）')]);
     }
     if(G.missionType==='escort'){
       rows.push(['輸送トラック',escort.alive?('到達（耐久 '+Math.ceil(escort.hp)+'）'):'大破']);
     }
     if(G.justUnlocked)rows.push(['ラスト作戦','要塞決戦作戦が解放された！']);
-    if(allOpsCleared()&&G.opId==='fortress'&&won&&G.missionNode===3)rows.push(['全作戦','全作戦制圧']);
+    if(allOpsCleared()&&G.opId==='fortress'&&won&&G.missionNode===3&&!replayNode)rows.push(['全作戦','全作戦制圧']);
     rows.push(['次',nextText]);
     $('resultBreakdown').innerHTML=rows.map(function(r){
       return '<div class="breakRow'+(r[2]?' total':'')+'"'+(r[3]?' id="'+r[3]+'"':'')+'><span class="bk">'+r[0]+
@@ -4278,7 +4317,7 @@
     saveGame(); // v1-11a: sortie result is a save milestone
     /* v1-5a: operation-end movies play before the result / contracts.
        Node-level clear/fail goes straight to the result as before. */
-    var opComplete=won&&!retreat&&G.missionNode===3;
+    var opComplete=won&&!retreat&&!replayNode&&G.missionNode===3;
     var earnedTotal=G.earned;
     if(opComplete&&G.opId==='fortress'){
       playMovie('ending',function(){
@@ -4308,6 +4347,7 @@
   function backToHangar(){
     guardClicks();
     G.earlyAssault=false;
+    G.replayNode=false; // v1-13a: selection may stay on a cleared node
     $('contracts').classList.remove('on');
     applyTheme(currentOpDef().theme);
     resetMission('capture',NODES[0]);
@@ -4363,6 +4403,7 @@
   /* ---------- operation map (hangar) ---------- */
   function nodeSelectable(i){
     if(G.op.over||G.op.retreatNext)return false;
+    if(G.op.cleared[i])return true; // v1-13a: replay a cleared node
     if(i===G.op.nodeIndex)return true;
     if(i===3&&G.op.cleared[0]&&!G.op.cleared[3])return true; // early assault
     return false;
@@ -4371,8 +4412,10 @@
     if(!nodeSelectable(i)){
       initAudio(); SFX.denied();
       sysMsg(G.op.over?'作戦は終了しています。新しい作戦を開始してください':
-        G.op.retreatNext?'撤退戦が決まっています。修理して撤退戦へ出撃してください':
-        G.op.cleared[i]?'その節点は制圧済みです':'その節点はまだ未到達です');
+        G.op.retreatNext?(G.op.cleared[i]?
+          '撤退戦が決まっているため再挑戦はできません。修理して撤退戦へ出撃してください':
+          '撤退戦が決まっています。修理して撤退戦へ出撃してください'):
+        'その節点はまだ未到達です');
       return;
     }
     G.op.selected=i;
@@ -4392,7 +4435,10 @@
       var isNext=(i===G.op.nodeIndex&&!G.op.over&&!G.op.retreatNext);
       var early=(i===3&&G.op.cleared[0]&&!cleared&&G.op.nodeIndex<3);
       var sel=(!G.op.over&&!G.op.retreatNext&&G.op.selected===i);
-      var state=cleared?'制圧済み':(isNext?'次':(early?'早期突入可':'未到達'));
+      // v1-13a: cleared rows advertise the replay while tappable
+      var state=cleared?((!G.op.over&&!G.op.retreatNext)?
+          '制圧済み・再挑戦可':'制圧済み'):
+        (isNext?'次':(early?'早期突入可':'未到達'));
       var mark=cleared?'✓':(isNext?'▶':String(i+1));
       var cls='nodeBtn'+(cleared?' cleared':'')+(isNext?' next':'')+(early?' early':'')+(sel?' selected':'')+
         (nodeSelectable(i)?'':' locked');
@@ -4442,16 +4488,30 @@
       sortie.classList.toggle('repairMode',player.hp<=0);
     }else{
       var n=NODES[G.op.selected];
-      var early=(G.op.selected===3&&G.op.nodeIndex<3);
-      $('opStatus').textContent='節点を順に制圧し、'+(def.last?'要塞司令部':'主目標・司令部')+'へ迫れ。（制圧 '+done+'/4）';
-      $('briefTitle').textContent=n.name+(early?'（早期突入）':'');
+      var early=(G.op.selected===3&&G.op.nodeIndex<3&&!G.op.cleared[3]);
+      var replay=!!G.op.cleared[G.op.selected]; // v1-13a
+      $('opStatus').textContent=replay?
+        '再挑戦を選択中。進行は次の節点のまま変わらない。（制圧 '+done+'/4）':
+        '節点を順に制圧し、'+(def.last?'要塞司令部':'主目標・司令部')+'へ迫れ。（制圧 '+done+'/4）';
+      $('briefTitle').textContent=n.name+
+        (early?'（早期突入）':(replay?'（再挑戦）':''));
       $('briefBody').textContent=n.brief;
-      $('briefWarn').style.display=early?'block':'none';
+      $('briefWarn').style.display=(early||replay)?'block':'none';
       if(early)$('briefWarn').textContent='⚠ 防衛が厚い：敵増強・耐久と火力アップ';
-      $('briefMeta').innerHTML='報酬 <b>'+fmt(Math.round(n.reward*rewardMul())+(early?EARLY_BONUS:0))+' Cr</b>'+
-        (G.replayOps[G.opId]?'（周回：目標報酬70%・撃破報酬は通常）':'')+
-        '　仲間部隊の勝率 <b>'+allyWinChance(n)+'%</b><br>'+n.effect;
-      sortie.textContent=player.hp<=0?repairLabel(cost):('出撃：'+n.short);
+      else if(replay)$('briefWarn').textContent=
+        '再挑戦：目標報酬70%・撃破報酬は通常。進行・戦況は変わらない';
+      if(replay){
+        $('briefMeta').innerHTML='報酬 <b>'+
+          fmt(Math.round(n.reward*0.7))+' Cr</b>'+
+          '（再挑戦：目標報酬70%・撃破報酬は通常）<br>'+
+          '仲間部隊の勝敗抽選と戦況は動かない。失敗・大破しても進行はそのまま。';
+      }else{
+        $('briefMeta').innerHTML='報酬 <b>'+fmt(Math.round(n.reward*rewardMul())+(early?EARLY_BONUS:0))+' Cr</b>'+
+          (G.replayOps[G.opId]?'（周回：目標報酬70%・撃破報酬は通常）':'')+
+          '　仲間部隊の勝率 <b>'+allyWinChance(n)+'%</b><br>'+n.effect;
+      }
+      sortie.textContent=player.hp<=0?repairLabel(cost):
+        (replay?('再挑戦：'+n.name):('出撃：'+n.short));
       sortie.disabled=false;
       sortie.classList.toggle('repairMode',player.hp<=0);
     }
@@ -4466,7 +4526,8 @@
       $('sideLeftBtn').classList.toggle('sel',side==='left');
       $('sideRightBtn').classList.toggle('sel',side==='right');
       $('briefMeta').innerHTML+='<br>選択中：<b>'+(side==='left'?'左翼を救援':'右翼を救援')+
-        '</b>（反対側に敵増援・戦況-6）';
+        '</b>（反対側に敵増援・'+
+        (G.op.cleared[G.op.selected]?'戦況は不変':'戦況-6')+'）';
     }
   }
   function repairLabel(cost){
