@@ -1567,7 +1567,7 @@
 
   <div id="rotateHint" class="plate">横持ち推奨。縦のままなら右上の「横画面」ボタン</div>
   <div id="sysMsg"></div>
-  <div id="version">v1-21a</div>
+  <div id="version">v1-22a</div>
   <div id="errBox"><div class="inner">
     <h2>読み込みに失敗しました</h2>
     <p id="errMsg">3Dライブラリを読み込めませんでした。通信環境を確認して、ページを再読み込みしてください。</p>
@@ -2452,11 +2452,11 @@
     });
     // missile pod (right side of turret)
     var missileG=new THREE.Group(); missileG.position.set(1.78,.95,.5); turret.add(missileG);
-    box(.78,.95,2.3,MAT.darkMetal,0,0,0,0,missileG);
+    box(.7,.85,2.1,MAT.darkMetal,0,0,0,0,missileG);
     [[-.2,-.22],[.2,-.22],[-.2,.24],[.2,.24]].forEach(function(off){
-      var tube=cyl(.16,.16,2.5,MAT.barrel,off[0],off[1],-.1,10,missileG);
+      var tube=cyl(.145,.145,2.3,MAT.barrel,off[0],off[1],-.1,10,missileG);
       tube.rotation.x=Math.PI/2;
-      var cap=cyl(.17,.17,.1,MAT.rust,off[0],off[1],-1.38,10,missileG);
+      var cap=cyl(.155,.155,.1,MAT.rust,off[0],off[1],-1.28,10,missileG);
       cap.rotation.x=Math.PI/2;
     });
     box(.3,.5,.5,MAT.darkMetal,-.5,-.45,0,0,missileG);
@@ -3172,7 +3172,17 @@
      turret; children carry userData.lv like the armour/engine sets */
   var loaderG=new THREE.Group(); playerParts.turret.add(loaderG);
   loaderG.visible=false;
-  var cannonSleeves=[]; // v1-18a Lv4/5 thermal sleeves on the barrel
+  /* v1-22a level lines: equipment level is shown by coloured lines
+     (count = level; colours white/yellow/orange/red/gold for
+     Lv1-5) instead of parts growing huge. Slight emissive so the
+     lines read at night too. */
+  var LV_LINE_COLORS=[0xf2f0e6,0xffd23e,0xff8c2e,0xe83a2e,0xffc94d];
+  var LV_LINE_MATS=LV_LINE_COLORS.map(function(col,i){
+    var m=mat(null,i===4?.3:.45,i===4?.75:.25,col);
+    m.emissive=new THREE.Color(col); m.emissiveIntensity=.28;
+    return m;
+  });
+  var cannonRings=[],armorLines=[],engineLines=[],loaderLines=[];
   (function dressUpgrades(){
     function ablock(lv,w,h,d,m,x,y,z,ry,parent){
       var b=box(w,h,d,m,x,y,z,ry||0,parent||armorG);
@@ -3190,6 +3200,12 @@
     });
     ablock(3,3.2,1.15,.42,MAT.darkMetal,0,1.25,3.42);
     ablock(3,2.5,.3,3.2,MAT.darkMetal,0,3.02,.45);
+    // v1-22a armour level lines along both side skirts
+    [-2.39,2.39].forEach(function(dx){
+      for(var li=0;li<5;li++)
+        armorLines.push(ablock(li+1,.07,.11,5.6,LV_LINE_MATS[li],
+          dx,.45+li*.2,0));
+    });
     // engine Lv1: twin exhausts; Lv2: muffler boxes; Lv3: triple pipes + fan
     [-.85,.85].forEach(function(dx){
       var pipe=cyl(.17,.19,1.5,MAT.darkMetal,dx,1.55,3.55,10,engineG);
@@ -3203,46 +3219,56 @@
     fan.userData.lv=3; fan.visible=false;
     var fanHub=cyl(.3,.3,.34,MAT.rust,0,2.08,2.2,10,engineG);
     fanHub.userData.lv=3; fanHub.visible=false;
+    // v1-22a engine level lines across the rear face
+    for(var ei=0;ei<5;ei++){
+      var estripe=box(2.2,.1,.07,LV_LINE_MATS[ei],0,.85+ei*.17,3.34,0,engineG);
+      estripe.userData.lv=ei+1; estripe.visible=false;
+      engineLines.push(estripe);
+    }
     /* v1-18a Lv4/5 armour: angled ERA-style blocks on the turret and
        hull sides (Lv4), then a heavier front wedge, roof blocks and a
        rear basket (Lv5). Engine Lv4: side intakes + taller stacks;
        Lv5: quad stacks and a big rear fan housing. */
     [-1,1].forEach(function(side){
       for(var i=0;i<3;i++){
-        var era=ablock(4,.3,.78,1.05,MAT.rust,side*1.78,2.34,-1.15+i*1.18,
+        var era=ablock(4,.22,.7,.95,MAT.rust,side*1.74,2.34,-1.15+i*1.18,
           side*.22);
         era.rotation.z=side*.18;
-        ablock(4,.36,.72,1.5,MAT.darkMetal,side*2.24,1.58,-1.7+i*1.7);
+        ablock(4,.26,.62,1.4,MAT.darkMetal,side*2.2,1.58,-1.7+i*1.7);
       }
-      ablock(5,.42,.9,2.0,MAT.rust,side*2.3,.95,2.35);
-      var intake=box(.55,.7,2.3,MAT.darkMetal,side*1.72,1.98,2.15,0,engineG);
+      ablock(5,.3,.8,1.9,MAT.rust,side*2.24,.95,2.35);
+      var intake=box(.45,.62,2.1,MAT.darkMetal,side*1.68,1.98,2.15,0,engineG);
       intake.userData.lv=4; intake.visible=false;
       var stack=cyl(.15,.17,1.9,MAT.barrel,side*.85,2.05,3.62,10,engineG);
       stack.rotation.x=Math.PI/2-.38; stack.userData.lv=4; stack.visible=false;
       var stack5=cyl(.14,.16,1.8,MAT.darkMetal,side*.42,2.12,3.66,10,engineG);
       stack5.rotation.x=Math.PI/2-.38; stack5.userData.lv=5; stack5.visible=false;
     });
-    var wedge=ablock(5,3.5,.5,2.1,MAT.darkMetal,0,1.86,-3.02);
+    var wedge=ablock(5,3.4,.34,2.0,MAT.darkMetal,0,1.82,-3.02);
     wedge.rotation.x=-.62;
-    ablock(5,2.7,.34,1.5,MAT.rust,0,3.22,-.35);
-    ablock(5,2.6,.85,.4,MAT.darkMetal,0,2.42,3.62);
-    var fan5=cyl(1.02,1.02,.3,MAT.darkMetal,0,2.06,2.2,18,engineG);
+    ablock(5,2.6,.24,1.4,MAT.rust,0,3.14,-.35);
+    ablock(5,2.5,.75,.3,MAT.darkMetal,0,2.42,3.58);
+    var fan5=cyl(.88,.88,.28,MAT.darkMetal,0,2.06,2.2,18,engineG);
     fan5.userData.lv=5; fan5.visible=false;
-    var fan5Hub=cyl(.38,.38,.42,MAT.rust,0,2.14,2.2,10,engineG);
+    var fan5Hub=cyl(.32,.32,.4,MAT.rust,0,2.14,2.2,10,engineG);
     fan5Hub.userData.lv=5; fan5Hub.visible=false;
-    /* cannon Lv4/5: thermal sleeves riding the barrel (positions are
-       re-seated in applyUpgrades as the barrel grows) */
-    [.42,.72].forEach(function(frac,i){
-      var sleeve=cyl(.3,.3,1.5,MAT.darkMetal,0,0,-3,12,playerParts.barrelG);
-      sleeve.rotation.x=Math.PI/2;
-      sleeve.userData.lv=4+i; sleeve.userData.frac=frac; sleeve.visible=false;
-      cannonSleeves.push(sleeve);
+    /* v1-22a cannon level rings: one coloured band per level along
+       the barrel (white/yellow/orange/red/gold). The barrel itself
+       stays near stock size at every level (see applyUpgrades). */
+    [.28,.42,.56,.70,.82].forEach(function(frac,i){
+      var ring=cyl(.215-i*.006,.215-i*.006,.17,LV_LINE_MATS[i],
+        0,0,-3,14,playerParts.barrelG);
+      ring.rotation.x=Math.PI/2;
+      ring.userData.lv=i+1; ring.userData.frac=frac; ring.visible=false;
+      cannonRings.push(ring);
     });
     /* dozer blade: wide angled front plate on two push arms + teeth */
-    var blade=box(5.3,1.45,.34,MAT.rust,0,.82,-4.18,0,dozerG);
+    var blade=box(4.9,1.28,.32,MAT.rust,0,.82,-4.18,0,dozerG);
     blade.rotation.x=-.34;
-    var bladeLip=box(5.3,.3,.5,MAT.darkMetal,0,1.52,-4.42,0,dozerG);
+    var bladeLip=box(4.9,.28,.48,MAT.darkMetal,0,1.42,-4.4,0,dozerG);
     bladeLip.rotation.x=-.34;
+    var bladeLine=box(4.9,.14,.06,LV_LINE_MATS[1],0,1.06,-4.37,0,dozerG);
+    bladeLine.rotation.x=-.34;
     for(var ti=0;ti<7;ti++){
       var tooth=box(.42,.5,.3,MAT.darkMetal,-2.25+ti*.75,.22,-4.02,0,dozerG);
       tooth.rotation.x=.5;
@@ -3254,7 +3280,7 @@
     /* cage armour: bar frames standing off both hull sides and the
        turret sides (the classic anti-RPG/drone slat look) */
     [-1,1].forEach(function(side){
-      var cx=side*2.62;
+      var cx=side*2.56;
       [-2.7,-.9,.9,2.7].forEach(function(dz){
         box(.12,1.5,.12,MAT.darkMetal,cx,1.25,dz,0,cageG);
       });
@@ -3264,7 +3290,7 @@
       [-1.8,0,1.8].forEach(function(dz){
         box(.62,.12,.12,MAT.darkMetal,side*2.32,1.88,dz,0,cageG);
       });
-      var tx=side*1.98;
+      var tx=side*1.92;
       [-1.3,.1,1.5].forEach(function(dz){
         box(.11,1.15,.11,MAT.darkMetal,tx,2.42,dz,0,cageG);
       });
@@ -3273,9 +3299,9 @@
       });
     });
     /* repair kit: rear-deck crate with a pale cross + side tool boxes */
-    box(1.9,.85,1.15,MAT.rust,0,2.28,2.55,0,repairKitG);
-    box(.95,.14,.5,MAT.sandbag,0,2.74,2.55,0,repairKitG);
-    box(.34,.14,1.0,MAT.sandbag,0,2.75,2.55,0,repairKitG);
+    box(1.7,.8,1.1,MAT.rust,0,2.26,2.55,0,repairKitG);
+    box(.85,.14,.48,MAT.sandbag,0,2.7,2.55,0,repairKitG);
+    box(.32,.14,.95,MAT.sandbag,0,2.71,2.55,0,repairKitG);
     [-1.85,1.85].forEach(function(dx){
       box(.7,.55,2.2,MAT.darkMetal,dx,1.72,.4,0,repairKitG);
       var wrench=cyl(.07,.07,1.5,MAT.barrel,dx,2.06,.4,6,repairKitG);
@@ -3294,7 +3320,7 @@
     lblock(1,2.0,.78,.82,MAT.darkMetal,0,.55,3.18);      // housing
     lblock(1,1.8,.14,.7,MAT.rust,0,1.0,3.18);            // lid
     lblock(1,2.06,.16,.2,MAT.rust,0,.22,3.5);            // lower rim
-    var drum=cyl(.36,.36,1.8,MAT.rust,0,.55,3.72,14,loaderG);
+    var drum=cyl(.32,.32,1.7,MAT.rust,0,.55,3.7,14,loaderG);
     drum.rotation.z=Math.PI/2; drum.userData.lv=2; drum.visible=false;
     [-.55,0,.55].forEach(function(dx){ // shell feed tubes on the lid
       var tube=cyl(.11,.11,.85,MAT.barrel,dx,1.16,3.18,8,loaderG);
@@ -3306,7 +3332,14 @@
     });
     var hatch=cyl(.45,.48,.2,MAT.darkMetal,0,1.14,3.18,12,loaderG);
     hatch.userData.lv=3; hatch.visible=false;
-    lblock(3,1.5,.18,.1,MAT.sandbag,0,.78,3.62);         // rear stripe
+    // v1-22a loader level straps over the housing (count = level)
+    [2.92,3.18,3.44].forEach(function(dz,ldi){
+      loaderLines.push(lblock(ldi+1,2.06,.07,.11,LV_LINE_MATS[ldi],
+        0,1.09,dz));
+      [-1.02,1.02].forEach(function(dx){
+        lblock(ldi+1,.07,1.0,.11,LV_LINE_MATS[ldi],dx,.6,dz);
+      });
+    });
   })();
   // ally
   var allyParts=buildTank(MAT.ally);
@@ -3561,7 +3594,7 @@
         supportAirstrike:false}, replayOps:{},
     cannonDamage:36, speedMul:1, turnMul:1, shopReturn:'hangar',
     supportSide:'left', depotTotal:0, barrageTimer:0,
-    autoAim:true, autoTarget:null, autoLost:0, lastMouseAim:-9, priorityProp:null,
+    autoAim:true, autoTarget:null, autoLost:0, autoHoldUntil:0, lastMouseAim:-9, priorityProp:null,
     moveVec:{x:0,z:0}, keys:{}, tapAimAngle:null, aimOnTarget:false, guideTimer:0,
     // camera orbit: yaw 0 = camera south of the tank looking north.
     // Background drag changes camYawTarget; camYaw eases toward it.
@@ -5642,17 +5675,17 @@
   var SHOP_DEFS=[
     {key:'cannon',name:'主砲',prices:[3000,6000,10000,12000,20000],
      effect:function(lv){return '威力 '+[36,42,49,57,66,76][lv]+'・装填 '+reloadFor(lv,G.shop.loader).toFixed(2)+'秒';},
-     note:'砲身が長く太くなる（Lv4から放熱スリーブ）'},
+     note:'砲身にレベル色のラインが入る（白→黄→橙→赤→金）'},
     {key:'loader',name:'装填装置',maxLv:3,prices:[4000,8000,14000],
      effect:function(lv){return '装填 '+(lv===0?'通常':'-'+[0,12,22,30][lv]+'%')+
        '（現在 '+reloadFor(G.shop.cannon,lv).toFixed(2)+'秒）';},
-     note:'砲塔後部に自動装填装置が付く・装填の下限0.85秒'},
+     note:'砲塔後部に自動装填装置＋色ライン・装填の下限0.85秒'},
     {key:'armor',name:'装甲',prices:[2500,5000,8500,12000,20000],
      effect:function(lv){return '最大耐久 '+[100,120,145,175,210,250][lv]+'（速度 '+(lv===0?'通常':'-'+[0,3,6,10,14,18][lv]+'%')+'）';},
-     note:'車体・砲塔にブロックが増える'},
+     note:'側面に色ラインと追加板が付く'},
     {key:'engine',name:'エンジン',prices:[2000,4500,8000,12000,20000],
      effect:function(lv){return '速度・旋回 +'+[0,12,24,38,50,64][lv]+'%';},
-     note:'後部排気まわりが変わる'}
+     note:'後部に色ラインと排気が付く'}
   ];
   var MISSILE_PRICE=4000;
   var EXTRA_DEFS=[
@@ -5701,20 +5734,21 @@
     G.speedMul=[1,1.12,1.24,1.38,1.50,1.64][e]*[1,.97,.94,.90,.86,.82][a]*
       (G.shop.dozer?.95:1)*(G.shop.cage?.97:1);
     G.turnMul=[1,1.12,1.24,1.38,1.50,1.64][e];
-    // cannon look: longer, thicker barrel (+ Lv4/5 sleeves, bigger brake)
-    var lenScale=[1,1.18,1.36,1.55,1.72,1.9][c],
-        thick=[1,1.25,1.5,1.8,2.05,2.3][c];
+    // v1-22a cannon look: the barrel stays near stock size at every
+    // level (only a slight growth); level shows as coloured rings
+    // along the barrel, one per level, white/yellow/orange/red/gold
+    var lenScale=[1,1.03,1.06,1.09,1.12,1.15][c],
+        thick=[1,1.04,1.08,1.12,1.16,1.2][c];
     var blen=4.6*lenScale;
     playerParts.barrel.scale.set(thick,lenScale,thick);
     playerParts.barrel.position.z=-.3-blen/2;
-    playerParts.muzzle.scale.set(thick,[1,1,1,1,1.25,1.5][c],thick);
+    playerParts.muzzle.scale.set(thick,[1,1,1.05,1.05,1.1,1.15][c],thick);
     playerParts.muzzle.position.z=-.3-blen+.35;
     playerParts.tip.position.z=-.3-blen-.1;
-    cannonSleeves.forEach(function(sv){
-      sv.visible=c>=sv.userData.lv;
-      var st=thick*1.18;
-      sv.scale.set(st,1,st);
-      sv.position.z=-.3-blen*sv.userData.frac;
+    cannonRings.forEach(function(rg){
+      rg.visible=c>=rg.userData.lv;
+      rg.scale.set(thick,1,thick);
+      rg.position.z=-.3-blen*rg.userData.frac;
     });
     armorG.children.forEach(function(b){b.visible=b.userData.lv<=a;});
     engineG.children.forEach(function(b){b.visible=b.userData.lv<=e;});
@@ -5983,7 +6017,7 @@
   }
   function setAutoAim(on){
     G.autoAim=!!on;
-    if(!G.autoAim)G.autoTarget=null;
+    if(!G.autoAim)G.autoTarget=null; else G.autoHoldUntil=0;
     var b=$('autoBtn');
     b.textContent=G.autoAim?'AUTO ON':'AUTO OFF';
     b.classList.toggle('on',G.autoAim);
@@ -6928,12 +6962,22 @@
     if(best)return {unit:best,dist:bd};
     return bestDrone?{unit:bestDrone,dist:bdd}:null;
   }
+  /* v1-22a: the AUTO turret must never rotate on its own. Cause of
+     the old wandering: with no enemy locked it drifted back to the
+     hull front (desired=player.heading), so while driving/turning
+     the turret slowly rotated by itself; and the instant a lock
+     was lost (target died / left range / hid behind cover >0.8s)
+     it snapped to the next nearest enemy, sometimes behind the
+     tank, whipping the turret around. Now: no lock = the turret
+     holds its angle exactly; switching needs a far closer enemy;
+     and for a short hold after losing a lock, only a target near
+     the current aim (or very close) is taken up. */
   function updateAutoAim(dt){
     if(G.priorityProp){
       var pp=G.priorityProp;
       var pd=dist2D(player.x,player.z,pp.x,pp.z);
       if(!pp.alive||pd>78||!hasLineOfSight(pp.x,pp.z)){
-        G.priorityProp=null;
+        G.priorityProp=null; G.autoHoldUntil=G.time+.7;
       }else{
         G.autoTarget=null;
         var desiredP=Math.atan2(pp.x-player.x,pp.z-player.z);
@@ -6946,36 +6990,47 @@
     var cur=G.autoTarget,curDist=9999;
     if(cur&&cur.alive){
       curDist=dist2D(player.x,player.z,cur.x,cur.z);
-      if(curDist>76){cur=null;G.autoTarget=null;G.autoLost=0;}
-      else if(!hasLineOfSight(cur.x,cur.z)){
+      if(curDist>76){
+        cur=null;G.autoTarget=null;G.autoLost=0;G.autoHoldUntil=G.time+.7;
+      }else if(!hasLineOfSight(cur.x,cur.z)){
         // brief cover must not drop the lock and make the turret wander
         G.autoLost+=dt;
-        if(G.autoLost>0.8){cur=null;G.autoTarget=null;G.autoLost=0;}
+        if(G.autoLost>0.8){
+          cur=null;G.autoTarget=null;G.autoLost=0;G.autoHoldUntil=G.time+.7;
+        }
       }else G.autoLost=0;
-    }else{cur=null;G.autoTarget=null;G.autoLost=0;}
-    var cand=autoCandidate();
-    // stable lock: switch only to a clearly closer enemy
-    // (but always upgrade a drone lock to a ground target)
-    if(cand&&(!cur||cand.dist<curDist*.55||
-       (cur.kind==='drone'&&cand.unit.kind!=='drone'))){
-      G.autoTarget=cand.unit; cur=cand.unit; curDist=cand.dist; G.autoLost=0;
-    }
-    var desired,rate;
-    if(cur){
-      // predictive aim: bearing to where the target will be on impact,
-      // so the guide/marker show the intercept, not the current position
-      var ip=interceptPoint(cur,player.x,player.z);
-      desired=Math.atan2(ip.x-player.x,ip.z-player.z);
-      rate=4.0*dt;
-      G.aimDist=lerp(G.aimDist,clamp(ip.dist,10,70),clamp(dt*6,0,1));
     }else{
-      desired=player.heading; // no enemy: drift back to hull front
-      rate=.8*dt;
-      G.aimDist=lerp(G.aimDist,30,clamp(dt*2,0,1));
+      if(cur)G.autoHoldUntil=G.time+.7; // lock target died
+      cur=null;G.autoTarget=null;G.autoLost=0;
     }
+    var cand=autoCandidate();
+    if(cand&&cur){
+      // strong hysteresis: keep the current lock while it lives in
+      // range; switch only to a far closer enemy (a ground target
+      // may replace a drone lock if it is not much farther away)
+      if((cand.dist<curDist*.45&&curDist-cand.dist>10)||
+         (cur.kind==='drone'&&cand.unit.kind!=='drone'&&
+          cand.dist<curDist+15)){
+        G.autoTarget=cand.unit; cur=cand.unit; curDist=cand.dist;
+        G.autoLost=0;
+      }
+    }else if(cand&&!cur){
+      var bearing=Math.atan2(cand.unit.x-player.x,cand.unit.z-player.z);
+      var offAim=Math.abs(angleDiff(G.aimAngle,bearing));
+      if(G.time>=G.autoHoldUntil||offAim<.9||cand.dist<22){
+        G.autoTarget=cand.unit; cur=cand.unit; curDist=cand.dist;
+        G.autoLost=0;
+      }
+    }
+    if(!cur)return; // no lock: turret holds its angle, no searching
+    // predictive aim: bearing to where the target will be on impact,
+    // so the guide/marker show the intercept, not the current position
+    var ip=interceptPoint(cur,player.x,player.z);
+    var desired=Math.atan2(ip.x-player.x,ip.z-player.z);
+    G.aimDist=lerp(G.aimDist,clamp(ip.dist,10,70),clamp(dt*6,0,1));
     var d=angleDiff(G.aimAngle,desired);
     if(Math.abs(d)<0.0015)G.aimAngle=desired; // settle, no jitter
-    else G.aimAngle+=clamp(d,-rate,rate);
+    else G.aimAngle+=clamp(d,-4.0*dt,4.0*dt);
   }
   /* Screen vector (sx right, sy down) -> world direction under the
      current camera yaw. View forward F=(sin yaw,-cos yaw), screen right
@@ -7953,6 +8008,12 @@
       reload:G.reloadTime,maxHp:player.maxHp,speedMul:G.speedMul,turnMul:G.turnMul,
       dozer:!!G.shop.dozer,cage:!!G.shop.cage,repairKit:!!G.shop.repairKit,
       paint:G.shop.paint,equipSupport:G.equipSupport,
+      barrelLen:playerParts.barrel.scale.y,
+      barrelThick:playerParts.barrel.scale.x,
+      cannonRings:cannonRings.filter(function(r){return r.visible;}).length,
+      armorLines:armorLines.filter(function(r){return r.visible;}).length,
+      engineLines:engineLines.filter(function(r){return r.visible;}).length,
+      loaderLines:loaderLines.filter(function(r){return r.visible;}).length,
       supportOwned:{artillery:!!G.shop.supportArtillery,
         heli:!!G.shop.supportHeli,airstrike:!!G.shop.supportAirstrike},
       tab:shopTab,open:$('shop').classList.contains('on')};},
@@ -8011,7 +8072,9 @@
     setMove:function(x,z){G.moveVec.x=x;G.moveVec.z=z;
       joy.id=(x||z)?'test':null;},
     killTrucks:function(){trucks.slice().forEach(function(t){if(t.alive)damageUnit(t,999,'player');});},
-    auto:function(){return {on:G.autoAim,
+    auto:function(){return {on:G.autoAim,aimAngle:G.aimAngle,
+      turret:player.turretAngle,heading:player.heading,
+      hold:Math.max(0,G.autoHoldUntil-G.time),
       target:G.autoTarget?{name:G.autoTarget.name,kind:G.autoTarget.kind,
         dist:Math.round(dist2D(player.x,player.z,G.autoTarget.x,G.autoTarget.z))}:null};},
     setAuto:setAutoAim,
