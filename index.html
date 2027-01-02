@@ -1567,7 +1567,7 @@
 
   <div id="rotateHint" class="plate">横持ち推奨。縦のままなら右上の「横画面」ボタン</div>
   <div id="sysMsg"></div>
-  <div id="version">v1-19a</div>
+  <div id="version">v1-21a</div>
   <div id="errBox"><div class="inner">
     <h2>読み込みに失敗しました</h2>
     <p id="errMsg">3Dライブラリを読み込めませんでした。通信環境を確認して、ページを再読み込みしてください。</p>
@@ -3329,7 +3329,13 @@
     var u=makeUnit('turret',p,x,z,heading,70);
     u.reward=300; u.name='固定砲台';
     enemies.push(u);
-    addObstacle(x,z,3.1,2.6,'solid',p.group);
+    /* v1-21a: keep the obstacle linked to the unit. It used to be
+       fire-and-forget, so a destroyed (or inactive) emplacement left
+       an invisible solid behind: AUTO locked onto the enemy beyond
+       it, yet every shell died on the empty spot where the turret
+       had stood and the enemy could not be killed. killUnit and
+       resetMission now switch this obstacle with the unit. */
+    u.obstacle=addObstacle(x,z,3.1,2.6,'solid',p.group);
     return u;
   }
   addEmplacement(-19,-50,-.25);
@@ -4091,7 +4097,10 @@
       radio('司令','要塞重戦車、撃破確認！あとは司令部を制圧しろ07！',true);
       toast('要塞重戦車を撃破！');
     }
-    if(u.kind==='truck'){ u.obstacle.alive=false; G.trucksDown++; }
+    /* v1-21a: a dead unit's obstacle dies with it (turret
+       emplacements above all — see addEmplacement) */
+    if(u.obstacle)u.obstacle.alive=false;
+    if(u.kind==='truck')G.trucksDown++;
     if(u.objFoot)u.objFoot.visible=false;
     G.kills++;
     u.group.visible=false;
@@ -4945,6 +4954,10 @@
       else if(retreat)active=(e.kind==='tank'||e===drones[0]);
       e.hitFlash=0; e.telegraph=0;
       if(e.aimLine)e.aimLine.visible=false;
+      /* v1-21a: the emplacement obstacle follows the unit's
+         activation, so an absent turret never blocks shells or
+         movement invisibly (and a revived one blocks again) */
+      if(e.obstacle)e.obstacle.alive=active;
       if(!active){ e.alive=false; e.group.visible=false; return; }
       e.alive=true; e.group.visible=true;
       e.hp=Math.round(e.maxHp*scale);
@@ -7240,7 +7253,28 @@
           var hitR=o.r*(o.kind==='building'?1.04:(isDest?1.1:.92));
           var hitH=o.h+(isDest&&o.kind!=='building'?.4:0);
           if(pos.y<hitH&&dist2D(pos.x,pos.z,o.x,o.z)<hitR){
-            if(o.kind==='truck'&&o.unit&&o.unit.alive&&(s.team==='player'||s.team==='ally')){
+            /* v1-21a: an enemy standing inside this obstacle's hit
+               circle (a tank in front of a building facade, where
+               the circle overshoots the footprint) must not lose
+               the hit to the building behind it on a diagonal shot:
+               if the shell is already within a step of the unit,
+               the unit takes the hit. An enemy beyond the circle
+               (real cover in between) is unaffected — the shell
+               still dies on the obstacle first. */
+            var embedded=null;
+            for(var ej=0;ej<targets.length;ej++){
+              var tu=targets[ej], tp2=unitPos(tu);
+              var tr=(tu.kind==='drone'?1.9:(tu.isBoss?4.3:2.9))+.75;
+              if(dist2D(tp2.x,tp2.z,o.x,o.z)<hitR&&
+                 dist2D(pos.x,pos.z,tp2.x,tp2.z)<tr&&
+                 Math.abs(pos.y-tp2.y)<(tu.kind==='drone'?1.7:(tu.isBoss?2.6:1.9))){
+                embedded=tu; break;
+              }
+            }
+            if(embedded){
+              damageUnit(embedded,s.damage,s.team,s.source);
+              burst(pos.x,pos.y,pos.z,10,0xffc060,7,1.5,.5,4);
+            }else if(o.kind==='truck'&&o.unit&&o.unit.alive&&(s.team==='player'||s.team==='ally')){
               damageUnit(o.unit,s.damage,s.team,s.source);
               burst(pos.x,pos.y,pos.z,10,0xffc060,7,1.5,.5,4);
             }else if(isDest){
