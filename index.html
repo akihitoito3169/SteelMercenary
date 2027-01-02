@@ -1006,13 +1006,13 @@
   #saveDeleteNo{color:#1c1f12;background:linear-gradient(180deg,rgba(216,188,106,.92),rgba(179,146,62,.92));border:1px solid #e8d28a}
   #saveDeleteNo:active{filter:brightness(1.12)}
   /* ---------- v1-12a: field repair / title choice / result maintenance ---------- */
-  #fieldRepairBtn{right:calc(320px + env(safe-area-inset-right,0px));
+  #fieldRepairBtn{right:calc(400px + env(safe-area-inset-right,0px));
     bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #fieldRepairBtn.unavailable{filter:grayscale(.8) brightness(.6)}
   #fieldRepairBtn.repairing{border-color:rgba(168,200,106,.95);color:#e6f2c8;
     background:linear-gradient(180deg,rgba(84,96,52,.72),rgba(52,62,34,.72))}
   body.app-short:not(.app-portrait) #fieldRepairBtn{
-    right:calc(294px + env(safe-area-inset-right,0px));
+    right:calc(368px + env(safe-area-inset-right,0px));
     bottom:calc(180px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   body.app-portrait #fieldRepairBtn{
     right:calc(268px + env(safe-area-inset-right,0px));
@@ -1235,6 +1235,111 @@
   body.app-verylow:not(.app-portrait) #contractsBtns{gap:6px}
   body.app-verylow:not(.app-portrait) #contractsBtns .subBtn{min-height:31px;
     padding:5px 4px;font-size:12.5px}
+
+  /* ---------- v1-18a: objective markers / wider customisation / support ----------
+     Mission destruction targets (depot fuel + ammo crates, supply
+     trucks) are the exception to the quiet v1-15a prop display: a
+     pulsing red diamond with a 目標 label, a pulsing red foot ring and
+     a red minimap dot, always on (clamped to the frame edge when off
+     screen) until destroyed. Ordinary destructibles keep the thin
+     orange foot ring only. */
+  .propMark .objLabel{display:none;width:max-content;margin:0 auto 3px;
+    padding:1px 6px;font-size:10px;font-weight:800;letter-spacing:.18em;
+    color:#ffd9d2;background:rgba(120,18,10,.78);
+    border:1px solid rgba(255,110,90,.85);text-shadow:0 1px 2px #000}
+  .propMark.objective{width:46px;margin:-40px 0 0 -23px;z-index:6}
+  .propMark.objective .objLabel{display:block}
+  .propMark.objective .diamond{width:19px;height:19px;border:3px solid #ff3524;
+    background:rgba(255,34,20,.55);
+    box-shadow:0 0 10px rgba(255,40,25,.85),0 1px 4px rgba(0,0,0,.8);
+    animation:objectivePulse .45s infinite alternate}
+  .propMark.objective .propHp{border-color:rgba(255,130,110,.9);height:5px;
+    width:34px;margin-left:auto;margin-right:auto}
+  .propMark.objective .propHp i{background:#ff4030}
+  @keyframes objectivePulse{from{transform:rotate(45deg) scale(1)}
+    to{transform:rotate(45deg) scale(1.28)}}
+  @media (prefers-reduced-motion:reduce){
+    .propMark.objective .diamond{animation:none}}
+  /* shop tabs: 強化 / 追加装備 / 支援要請 / 塗装 — one screen, no scroll */
+  #shopTabs{display:flex;gap:6px}
+  .shopTab{flex:1;min-height:40px;padding:7px 4px;font-size:13.5px;font-weight:800;
+    letter-spacing:.06em;font-family:inherit;color:#d8d2b2;white-space:nowrap;
+    background:rgba(30,34,22,.66);border:1px solid rgba(196,186,140,.5);
+    cursor:pointer;touch-action:manipulation}
+  .shopTab.on{color:#1c1f12;
+    background:linear-gradient(180deg,rgba(216,188,106,.94),rgba(179,146,62,.94));
+    border-color:#e8d28a}
+  .paintGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .paintBtn{display:flex;align-items:center;gap:10px;min-height:58px;
+    padding:9px 12px;text-align:left;font-family:inherit;color:#e8e6d8;
+    background:rgba(24,28,18,.78);border:1px solid rgba(196,186,140,.5);
+    cursor:pointer;touch-action:manipulation}
+  .paintBtn .paintSwatch{flex:none;width:34px;height:34px;
+    border:2px solid rgba(232,230,216,.55)}
+  .paintBtn .paintName{font-size:15px;font-weight:800;letter-spacing:.04em}
+  .paintBtn small{display:block;font-size:11px;color:#c9c4a6;font-weight:700}
+  .paintBtn.on{border-color:#f0d488;box-shadow:inset 0 0 0 1px #f0d488}
+  .paintBtn.on small{color:#f0d488}
+  body.app-portrait .shopTab{min-height:38px;font-size:13px}
+  body.app-short:not(.app-portrait) .shopTab{min-height:34px;font-size:12.5px}
+  body.app-low:not(.app-portrait) .shopTab{min-height:30px}
+  /* support-request button joins the equipment row */
+  #supportBtn{right:calc(320px + env(safe-area-inset-right,0px));
+    bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:linear-gradient(180deg,rgba(96,58,38,.58),rgba(62,38,26,.58))}
+  #supportBtn.unavailable{filter:grayscale(.8) brightness(.6)}
+  body.app-short:not(.app-portrait) #supportBtn{
+    right:calc(294px + env(safe-area-inset-right,0px));
+    bottom:calc(180px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* portrait: the four equipment buttons span one row above the fire
+     button (修理・支援・ミサイル・煙幕), clear of sticks, AUTO, the
+     camera arrows and each other down to 360px wide */
+  body.app-portrait #fieldRepairBtn{right:calc(214px + env(safe-area-inset-right,0px))}
+  body.app-portrait #supportBtn{right:calc(148px + env(safe-area-inset-right,0px));
+    bottom:calc(274px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.app-portrait #missileBtn{right:calc(82px + env(safe-area-inset-right,0px))}
+  body.app-portrait #smokeBtn{right:calc(16px + env(safe-area-inset-right,0px))}
+  /* hangar support picker: one compact row, three choices */
+  #equipSupport{cursor:default}
+  #equipSupport .info{min-width:0}
+  #equipSupport .name{white-space:nowrap}
+  .supportPick{display:flex;gap:6px;flex:none}
+  .supportPick button{min-width:56px;min-height:40px;padding:6px 8px;
+    font-size:13px;font-weight:800;letter-spacing:.06em;font-family:inherit;
+    color:#d8d2b2;background:rgba(30,34,22,.66);
+    border:1px solid rgba(196,186,140,.55);cursor:pointer;
+    touch-action:manipulation;white-space:nowrap}
+  .supportPick button.on{color:#1c1f12;
+    background:linear-gradient(180deg,rgba(216,188,106,.94),rgba(179,146,62,.94));
+    border-color:#e8d28a}
+  .supportPick button:disabled{filter:grayscale(.85) brightness(.55);cursor:default}
+  body.app-portrait #equipSupport{order:10}
+  body.app-portrait #equipAuto{order:11}
+  body.app-portrait #sortieBtn{order:12}
+  body.app-portrait .ctlDiagram{order:13}
+  body.app-portrait .howto{order:14}
+  body.app-portrait .equipRow{min-height:40px;padding:5px 12px}
+  body.app-portrait .supportPick button{min-width:52px;min-height:36px}
+  body.app-short:not(.app-portrait) .equipRow{min-height:40px}
+  .shopNote{font-size:11.5px;line-height:1.5;color:#d6d2ba;margin:0}
+  /* short landscape shop: tabs added a row, so the panel compacts
+     until h1 + credit + tabs + 4 rows + back fit 360px of height */
+  body.app-short:not(.app-portrait) #shopPanel{gap:4px;
+    padding-top:6px;padding-bottom:6px;justify-content:center}
+  body.app-short:not(.app-portrait) #shopPanel h1{display:none}
+  body.app-short:not(.app-portrait) #shopCredit{padding:3px 12px}
+  body.app-short:not(.app-portrait) #shopCredit .amt{font-size:16px}
+  body.app-short:not(.app-portrait) .shopTab{min-height:30px;padding:4px}
+  body.app-short:not(.app-portrait) #shopItems{gap:4px}
+  body.app-short:not(.app-portrait) .shopRow{padding:4px 10px}
+  body.app-short:not(.app-portrait) .shopName{font-size:14px}
+  body.app-short:not(.app-portrait) .shopEffect,
+  body.app-short:not(.app-portrait) .shopNext{font-size:10.5px;line-height:1.3}
+  body.app-short:not(.app-portrait) .shopBuy{min-height:36px;width:104px}
+  body.app-short:not(.app-portrait) #shopBackBtn{min-height:32px;padding:5px}
+  body.app-short:not(.app-portrait) .paintBtn{min-height:46px;padding:6px 10px}
+  body.app-verylow:not(.app-portrait) #shopPanel h1{display:none}
+  body.app-short:not(.app-portrait) .supportPick button{min-height:34px;min-width:50px}
 </style>
 </head>
 <body>
@@ -1282,13 +1387,14 @@
     <button id="smokeBtn" class="ctlBtn equipBtn" type="button">煙幕<small id="smokeState">準備完了</small></button>
     <button id="missileBtn" class="ctlBtn equipBtn" type="button">ミサイル<small id="missileState">残り 3</small></button>
     <button id="fieldRepairBtn" class="ctlBtn equipBtn" type="button">修理<small id="fieldRepairState">満タン</small></button>
+    <button id="supportBtn" class="ctlBtn equipBtn" type="button">支援<small id="supportState">未装備</small></button>
     <button id="autoBtn" class="ctlBtn on" type="button" aria-pressed="true">AUTO ON</button>
     <button id="fireBtn" class="ctlBtn" type="button">発射<small>主砲</small></button>
     <button id="battleBgmBtn" class="cornerBtn bgmBtn" type="button" title="BGMとセリフ読み上げの切替（効果音は残る）">♪ BGM+声</button>
     <div id="battleCornerBtns" class="cornerBtns"><button id="fsBtn" class="cornerBtn" type="button">全画面</button><button id="rotateBtn" class="cornerBtn" type="button">横画面</button><button id="camResetBtn" class="cornerBtn" type="button" aria-label="視点を元に戻す">視点</button><button id="exitBtn" class="cornerBtn" type="button" aria-label="出撃を中止して格納庫へ戻る">✕</button></div>
     <button id="camLeftBtn" class="camArrow" type="button" aria-label="視点を左へ回す"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M16 46 A21 21 0 1 1 45 19"/><path d="M54 28 L41 29 L45 16 Z" fill="currentColor" stroke="none"/></svg></button>
     <button id="camRightBtn" class="camArrow" type="button" aria-label="視点を右へ回す"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M16 46 A21 21 0 1 1 45 19"/><path d="M54 28 L41 29 L45 16 Z" fill="currentColor" stroke="none"/></svg></button>
-    <div id="controlGuide" class="plate">左スティック：<b>移動</b>　右スティック：<b>砲塔</b>　ボタン：<b>発射</b>　修理ボタン：<b>資金で耐久回復</b>（4秒・無防備、移動で中断）　背景ドラッグ／左右の矢印：<b>視点回転</b></div>
+    <div id="controlGuide" class="plate">左スティック：<b>移動</b>　右スティック：<b>砲塔</b>　ボタン：<b>発射</b>　修理ボタン：<b>資金で耐久回復</b>（無防備、移動で中断）　支援ボタン：<b>照準位置へ支援要請</b>（装備時・1出撃2回）　背景ドラッグ／左右の矢印：<b>視点回転</b></div>
   </div>
 
   <div id="hangar" class="overlay">
@@ -1329,6 +1435,10 @@
           <span class="info"><span class="name">対戦車ミサイル</span><span class="desc" style="display:block">未所持。ショップで購入すると装備できる。ロックオンで大ダメージ、3発まで。</span></span>
           <span class="toggleState">未所持</span><span class="toggle"></span>
         </button>
+        <div id="equipSupport" class="equipRow" role="group" aria-label="支援要請の装備選択">
+          <span class="info"><span class="name">支援要請</span><span class="desc" style="display:block">ショップで解放し1種だけ装備。戦闘中の「支援」ボタンで照準位置へ要請（1出撃2回）。</span></span>
+          <span class="supportPick"><button type="button" data-support="artillery">砲撃</button><button type="button" data-support="heli">ヘリ</button><button type="button" data-support="airstrike">空爆</button></span>
+        </div>
         <button id="equipAuto" class="equipRow" type="button" aria-pressed="true">
           <span class="info"><span class="name">砲塔オートロック</span><span class="desc" style="display:block">最も近い敵へ砲塔が追従。右スティックで手動優先。</span></span>
           <span class="toggleState">ON</span><span class="toggle"></span>
@@ -1338,7 +1448,7 @@
           <div class="ctlCell aimCell"><div class="stickIcon"></div><div class="ctlName">右スティック</div><div class="ctlSub">砲塔・照準</div></div>
           <div class="ctlCell"><div class="fireIcon">発射</div><div class="ctlName">発射ボタン</div><div class="ctlSub">主砲</div></div>
         </div>
-        <div class="howto">AUTO ONで砲塔が最寄りの敵を追う。右スティックを倒せば手動照準が優先。敵や地面の<b>タップ</b>でも照準できる。<br>画面の何もない所を<b>左右にドラッグ</b>、または画面左右端の<b>回転矢印</b>（タップで少し、長押しで回転継続）で視点回転（裏へ回った時に見渡せる）。<b>ダブルタップ</b>か左上の「視点」ボタンで元に戻る。黄色い境界帯の外と、足元に輪のある障害物は通れない。壊せる物（バリケード・木箱・コンテナ・<b>建物</b>）は<b>足元の薄い橙の輪</b>が目印で、タップで優先ロックしたり射線上に入れたりすると橙ダイヤと耐久バーが出る。建物は撃ち続けるとヒビが入り、やがて崩れて瓦礫になる（瓦礫は通れるが減速する）。燃料タンクの<b>小さな橙の三角</b>は爆発の警告。戦闘中の<b>修理ボタン</b>で資金を使って耐久を回復できる（最大の半分・4秒停止して無防備、移動スティックで中断、再使用30秒。作戦マップの修理より割高）。<span class="pcOnly"><br>PC：<b>WASD</b> 移動、マウス照準、クリック／Space 発射、Q 煙幕、E ミサイル、R 修理</span></div>
+        <div class="howto">AUTO ONで砲塔が最寄りの敵を追う。右スティックを倒せば手動照準が優先。敵や地面の<b>タップ</b>でも照準できる。<br>画面の何もない所を<b>左右にドラッグ</b>、または画面左右端の<b>回転矢印</b>（タップで少し、長押しで回転継続）で視点回転（裏へ回った時に見渡せる）。<b>ダブルタップ</b>か左上の「視点」ボタンで元に戻る。黄色い境界帯の外と、足元に輪のある障害物は通れない。壊せる物（バリケード・木箱・コンテナ・<b>建物</b>）は<b>足元の薄い橙の輪</b>が目印で、タップで優先ロックしたり射線上に入れたりすると橙ダイヤと耐久バーが出る。<b>破壊目標</b>（弾薬庫の燃料タンク・弾薬箱、補給トラック）は<b>赤い◆「目標」マーカー</b>とミニマップの赤点で常時表示される。建物は撃ち続けるとヒビが入り、やがて崩れて瓦礫になる（瓦礫は通れるが減速する）。燃料タンクの<b>小さな橙の三角</b>は爆発の警告。戦闘中の<b>修理ボタン</b>で資金を使って耐久を回復できる（最大の半分・4秒停止して無防備、修理キット強化で75%・2.5秒。移動スティックで中断、再使用30秒。作戦マップの修理より割高）。<b>支援要請</b>（砲撃・ヘリ・空爆）はショップで解放して作戦マップで1種を装備し、戦闘中の<b>支援ボタン</b>で照準／ロック位置へ要請する（1出撃2回、味方・自車への誤爆なし）。<span class="pcOnly"><br>PC：<b>WASD</b> 移動、マウス照準、クリック／Space 発射、Q 煙幕、E ミサイル、R 修理、F 支援要請</span></div>
       </div>
     </div>
   </div>
@@ -1371,8 +1481,9 @@
     <div id="shopPanel">
       <div class="kicker">傭兵部隊 装備ショップ</div>
       <h1>装備を強化せよ</h1>
-      <p id="shopSub">強化は<b>全作戦共通</b>で保持。修理費は最大耐久に比例する。Clear済み作戦の周回（目標報酬70%）でも稼げる。</p>
+      <p class="shopNote">強化・追加装備・支援要請は<b>全作戦共通</b>で保持。修理費は最大耐久に比例する。Clear済み作戦の周回（目標報酬70%）でも稼げる。</p>
       <div id="shopCredit" class="plate"><span class="label">所持クレジット</span><span id="shopHp">耐久 100/100</span><span class="amt"><span id="shopCreditNum">2,500</span> Cr</span></div>
+      <div id="shopTabs" role="tablist" aria-label="ショップの分類"><button type="button" class="shopTab on" data-shop-tab="upgrade">強化</button><button type="button" class="shopTab" data-shop-tab="extra">追加装備</button><button type="button" class="shopTab" data-shop-tab="support">支援要請</button><button type="button" class="shopTab" data-shop-tab="paint">塗装</button></div>
       <div id="shopItems"></div>
       <button id="shopBackBtn" class="subBtn" type="button">戻る</button>
     </div>
@@ -1419,7 +1530,7 @@
 
   <div id="rotateHint" class="plate">横持ち推奨。縦のままなら右上の「横画面」ボタン</div>
   <div id="sysMsg"></div>
-  <div id="version">v1-17a</div>
+  <div id="version">v1-18a</div>
   <div id="errBox"><div class="inner">
     <h2>読み込みに失敗しました</h2>
     <p id="errMsg">3Dライブラリを読み込めませんでした。通信環境を確認して、ページを再読み込みしてください。</p>
@@ -1503,6 +1614,9 @@
     sand:camoTex('#8a7a56',['#77683f','#998863','#6b5c3c'],'14'),
     grey:camoTex('#5d6058',['#4c4f47','#6e7166','#42453e'],'22'),
     ally:camoTex('#49543a',['#3c4730','#566344','#333d2a'],'03'),
+    paintSand:camoTex('#9a865c',['#87744c','#aa9668','#79663f'],'07'),
+    paintSlate:camoTex('#5c6468',['#4c5458','#6c7478','#40484c'],'07'),
+    paintRust:camoTex('#7a4c34',['#68402c','#8a5a3e','#5a3826'],'07'),
     track:makeTex(128,128,function(g,w,h){
       g.fillStyle='#2b2b28'; g.fillRect(0,0,w,h);
       for(var y=0;y<h;y+=16){
@@ -1631,6 +1745,8 @@
   var MAT={
     olive:mat(TEX.olive,.72,.18), olivePlain:mat(TEX.olivePlain,.72,.18),
     sand:mat(TEX.sand,.78,.14), grey:mat(TEX.grey,.74,.18), ally:mat(TEX.ally,.72,.18),
+    paintSand:mat(TEX.paintSand,.76,.15), paintSlate:mat(TEX.paintSlate,.7,.22),
+    paintRust:mat(TEX.paintRust,.78,.14),
     track:mat(TEX.track,.95,.05), darkMetal:mat(null,.5,.55,0x33352f),
     barrel:mat(null,.42,.65,0x3d4038), rubber:mat(null,.95,0,0x232320),
     building:mat(TEX.building,.92,0), roof:mat(null,.9,.05,0x5a4c3a),
@@ -2228,6 +2344,19 @@
       g.position.set(o.x,.055,o.z); g.scale.set(o.r,1,o.r);
       scene.add(g); o.foot=g;
     });
+    /* v1-18a: mission destruction targets get a second, red foot ring
+       that pulses (updateMarkers toggles/scales it). It sits just
+       outside the quiet orange ring so the two never fight. */
+    var objRingGeo=new THREE.RingGeometry(.84,1,40);
+    dynamics.forEach(function(o){
+      var m=new THREE.MeshBasicMaterial({color:0xff2c1c,transparent:true,
+        opacity:.85,depthWrite:false,side:THREE.DoubleSide});
+      var ring=new THREE.Mesh(objRingGeo,m);
+      ring.rotation.x=-Math.PI/2; ring.renderOrder=3;
+      var g=new THREE.Group(); g.add(ring);
+      g.position.set(o.x,.075,o.z); g.scale.set(o.r*1.22,1,o.r*1.22);
+      g.visible=false; scene.add(g); o.objFoot=g;
+    });
   })();
 
   /* ================= tank builder ================= */
@@ -2408,6 +2537,10 @@
     lock:function(){ playTone('square',1180,1180,.07,.12); playTone('square',1180,1180,.07,.12,.13); },
     captureDone:function(){ [196,247,294,392].forEach(function(f,i){ playTone('triangle',f,f,.55,.3,i*.16); playTone('sine',f/2,f/2,.55,.22,i*.16); }); },
     denied:function(){ playTone('square',220,180,.12,.14); },
+    jet:function(){ playNoise(2.6,'bandpass',400,2400,.32); },
+    heli:function(){ playNoise(1.6,'lowpass',700,300,.3);
+      for(var i=0;i<10;i++)playNoise(.07,'lowpass',900,400,.22,i*.16); },
+    gun:function(){ playNoise(.09,'highpass',1600,2600,.16); },
     engine:function(){ /* reserved */ }
   };
 
@@ -2946,14 +3079,14 @@
   var shellGeo=new THREE.CylinderGeometry(.11,.13,1.15,8);
   var shellMat=new THREE.MeshBasicMaterial({color:0xffd9a0});
   var enemyShellMat=new THREE.MeshBasicMaterial({color:0xff9a70});
-  function fireShell(from,dirVec,speed,damage,team,aimY){
+  function fireShell(from,dirVec,speed,damage,team,aimY,source){
     var m=new THREE.Mesh(shellGeo,team==='player'||team==='ally'?shellMat:enemyShellMat);
     m.position.copy(from);
     var vel=dirVec.clone().multiplyScalar(speed);
     if(aimY!=null)vel.y=aimY;
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),vel.clone().normalize());
     scene.add(m);
-    shells.push({m:m,vel:vel,damage:damage,team:team,life:0,trail:0});
+    shells.push({m:m,vel:vel,damage:damage,team:team,life:0,trail:0,source:source||'cannon'});
   }
   var missileGeo=new THREE.CylinderGeometry(.17,.19,1.5,10);
   function launchMissile(from,target){
@@ -2986,9 +3119,19 @@
   var playerParts=buildTank(MAT.olive);
   var player=makeUnit('player',playerParts,0,66,Math.PI,100);
 
+  /* v1-18a paint: every hull/turret mesh that wears the olive camo */
+  var playerBodyMeshes=[];
+  playerParts.group.traverse(function(o){
+    if(o.isMesh&&o.material===MAT.olive)playerBodyMeshes.push(o);
+  });
   /* ---- v1-6a upgrade visuals: armour blocks + engine exhaust ---- */
   var armorG=new THREE.Group(); playerParts.group.add(armorG);
   var engineG=new THREE.Group(); playerParts.group.add(engineG);
+  var dozerG=new THREE.Group(); playerParts.group.add(dozerG);
+  var cageG=new THREE.Group(); playerParts.group.add(cageG);
+  var repairKitG=new THREE.Group(); playerParts.group.add(repairKitG);
+  dozerG.visible=false; cageG.visible=false; repairKitG.visible=false;
+  var cannonSleeves=[]; // v1-18a Lv4/5 thermal sleeves on the barrel
   (function dressUpgrades(){
     function ablock(lv,w,h,d,m,x,y,z,ry,parent){
       var b=box(w,h,d,m,x,y,z,ry||0,parent||armorG);
@@ -3019,6 +3162,84 @@
     fan.userData.lv=3; fan.visible=false;
     var fanHub=cyl(.3,.3,.34,MAT.rust,0,2.08,2.2,10,engineG);
     fanHub.userData.lv=3; fanHub.visible=false;
+    /* v1-18a Lv4/5 armour: angled ERA-style blocks on the turret and
+       hull sides (Lv4), then a heavier front wedge, roof blocks and a
+       rear basket (Lv5). Engine Lv4: side intakes + taller stacks;
+       Lv5: quad stacks and a big rear fan housing. */
+    [-1,1].forEach(function(side){
+      for(var i=0;i<3;i++){
+        var era=ablock(4,.3,.78,1.05,MAT.rust,side*1.78,2.34,-1.15+i*1.18,
+          side*.22);
+        era.rotation.z=side*.18;
+        ablock(4,.36,.72,1.5,MAT.darkMetal,side*2.24,1.58,-1.7+i*1.7);
+      }
+      ablock(5,.42,.9,2.0,MAT.rust,side*2.3,.95,2.35);
+      var intake=box(.55,.7,2.3,MAT.darkMetal,side*1.72,1.98,2.15,0,engineG);
+      intake.userData.lv=4; intake.visible=false;
+      var stack=cyl(.15,.17,1.9,MAT.barrel,side*.85,2.05,3.62,10,engineG);
+      stack.rotation.x=Math.PI/2-.38; stack.userData.lv=4; stack.visible=false;
+      var stack5=cyl(.14,.16,1.8,MAT.darkMetal,side*.42,2.12,3.66,10,engineG);
+      stack5.rotation.x=Math.PI/2-.38; stack5.userData.lv=5; stack5.visible=false;
+    });
+    var wedge=ablock(5,3.5,.5,2.1,MAT.darkMetal,0,1.86,-3.02);
+    wedge.rotation.x=-.62;
+    ablock(5,2.7,.34,1.5,MAT.rust,0,3.22,-.35);
+    ablock(5,2.6,.85,.4,MAT.darkMetal,0,2.42,3.62);
+    var fan5=cyl(1.02,1.02,.3,MAT.darkMetal,0,2.06,2.2,18,engineG);
+    fan5.userData.lv=5; fan5.visible=false;
+    var fan5Hub=cyl(.38,.38,.42,MAT.rust,0,2.14,2.2,10,engineG);
+    fan5Hub.userData.lv=5; fan5Hub.visible=false;
+    /* cannon Lv4/5: thermal sleeves riding the barrel (positions are
+       re-seated in applyUpgrades as the barrel grows) */
+    [.42,.72].forEach(function(frac,i){
+      var sleeve=cyl(.3,.3,1.5,MAT.darkMetal,0,0,-3,12,playerParts.barrelG);
+      sleeve.rotation.x=Math.PI/2;
+      sleeve.userData.lv=4+i; sleeve.userData.frac=frac; sleeve.visible=false;
+      cannonSleeves.push(sleeve);
+    });
+    /* dozer blade: wide angled front plate on two push arms + teeth */
+    var blade=box(5.3,1.45,.34,MAT.rust,0,.82,-4.18,0,dozerG);
+    blade.rotation.x=-.34;
+    var bladeLip=box(5.3,.3,.5,MAT.darkMetal,0,1.52,-4.42,0,dozerG);
+    bladeLip.rotation.x=-.34;
+    for(var ti=0;ti<7;ti++){
+      var tooth=box(.42,.5,.3,MAT.darkMetal,-2.25+ti*.75,.22,-4.02,0,dozerG);
+      tooth.rotation.x=.5;
+    }
+    [-1.7,1.7].forEach(function(dx){
+      var arm=box(.34,.4,1.9,MAT.darkMetal,dx,.95,-3.35,0,dozerG);
+      arm.rotation.x=.12;
+    });
+    /* cage armour: bar frames standing off both hull sides and the
+       turret sides (the classic anti-RPG/drone slat look) */
+    [-1,1].forEach(function(side){
+      var cx=side*2.62;
+      [-2.7,-.9,.9,2.7].forEach(function(dz){
+        box(.12,1.5,.12,MAT.darkMetal,cx,1.25,dz,0,cageG);
+      });
+      [.62,1.25,1.88].forEach(function(dy){
+        box(.1,.12,5.7,MAT.darkMetal,cx,dy,0,0,cageG);
+      });
+      [-1.8,0,1.8].forEach(function(dz){
+        box(.62,.12,.12,MAT.darkMetal,side*2.32,1.88,dz,0,cageG);
+      });
+      var tx=side*1.98;
+      [-1.3,.1,1.5].forEach(function(dz){
+        box(.11,1.15,.11,MAT.darkMetal,tx,2.42,dz,0,cageG);
+      });
+      [2.02,2.82].forEach(function(dy){
+        box(.09,.11,3.1,MAT.darkMetal,tx,dy,.1,0,cageG);
+      });
+    });
+    /* repair kit: rear-deck crate with a pale cross + side tool boxes */
+    box(1.9,.85,1.15,MAT.rust,0,2.28,2.55,0,repairKitG);
+    box(.95,.14,.5,MAT.sandbag,0,2.74,2.55,0,repairKitG);
+    box(.34,.14,1.0,MAT.sandbag,0,2.75,2.55,0,repairKitG);
+    [-1.85,1.85].forEach(function(dx){
+      box(.7,.55,2.2,MAT.darkMetal,dx,1.72,.4,0,repairKitG);
+      var wrench=cyl(.07,.07,1.5,MAT.barrel,dx,2.06,.4,6,repairKitG);
+      wrench.rotation.x=Math.PI/2;
+    });
   })();
   // ally
   var allyParts=buildTank(MAT.ally);
@@ -3132,6 +3353,15 @@
   addTruck(-2.6,-16,Math.PI,MAT.sand);
   addTruck(2.6,-34,0,MAT.grey);
   addTruck(-2.2,-52,Math.PI,MAT.sand);
+  trucks.forEach(function(t){ // v1-18a red objective ring (raid targets)
+    var m=new THREE.MeshBasicMaterial({color:0xff2c1c,transparent:true,
+      opacity:.85,depthWrite:false,side:THREE.DoubleSide});
+    var ring=new THREE.Mesh(new THREE.RingGeometry(.84,1,40),m);
+    ring.rotation.x=-Math.PI/2; ring.renderOrder=3;
+    var g=new THREE.Group(); g.add(ring);
+    g.position.set(t.x,.075,t.z); g.scale.set(3.9,1,3.9);
+    g.visible=false; scene.add(g); t.objFoot=g;
+  });
 
   // friendly transport truck (escort node): south -> north along the road
   var escortParts=buildTruck(MAT.ally);
@@ -3184,11 +3414,13 @@
   var G={
     state:'hangar', // hangar | playing | clear | fail
     credits:2500, creditsAtSortie:2500, paused:false,
-    equipSmoke:true, equipMissile:false,
+    equipSmoke:true, equipMissile:false, equipSupport:null,
+    supportLeft:2, supportCd:0, supportFx:null,
     aimAngle:Math.PI, aimDist:30,
     reload:0, reloadTime:1.55,
     smokeCd:0, smokeCdTime:18, smokeActive:0,
     fieldRepair:0, fieldRepairCd:0, fieldRepairHeal:0, fieldRepairSpent:0,
+    fieldRepairTotal:4,
     missilesLeft:3, lockTarget:null, lockTimer:0,
     capture:0, captureNeed:12, capturing:false, contested:false,
     kills:0, earned:0, damageTaken:0,
@@ -3203,7 +3435,9 @@
     enemyDmgMul:1, earnedKill:0, forcedAlly:null, lastResult:null,
     opId:'valley', ops:null, completedOps:{}, detectRange:66,
     seenIntro:{valley:true}, justUnlocked:false,
-    shop:{cannon:0,armor:0,engine:0,missile:false}, replayOps:{},
+    shop:{cannon:0,armor:0,engine:0,missile:false,dozer:false,cage:false,
+        repairKit:false,paint:0,supportArtillery:false,supportHeli:false,
+        supportAirstrike:false}, replayOps:{},
     cannonDamage:36, speedMul:1, turnMul:1, shopReturn:'hangar',
     supportSide:'left', depotTotal:0, barrageTimer:0,
     autoAim:true, autoTarget:null, autoLost:0, lastMouseAim:-9, priorityProp:null,
@@ -3277,7 +3511,7 @@
        subWin:'夜の検問所は落ちた。次の目標へ。'},
       {name:'② 弾薬庫襲撃',short:'弾薬庫襲撃',type:'depot',reward:1900,allyWin:57,zone:'離脱',
        objTitle:'目標：弾薬庫の燃料タンク・弾薬箱を破壊し離脱せよ',
-       brief:'北の弾薬庫にある燃料タンクと弾薬箱（足元の橙の輪）を全て破壊し、南へ離脱せよ。誘爆を狙え。',
+       brief:'北の弾薬庫にある燃料タンクと弾薬箱（赤い◆「目標」マーカー）を全て破壊し、南へ離脱せよ。誘爆を狙え。',
        effect:'成功すると司令部の敵耐久が2割下がる。',
        subWin:'弾薬庫は炎上した。司令部の敵は弱る。'},
       {name:'③ 側面支援',short:'側面支援',type:'support',reward:2000,allyWin:52,zone:'救援圏',
@@ -3391,8 +3625,13 @@
     try{
       var data={v:1,credits:G.credits,hp:player.hp,
         shop:{cannon:G.shop.cannon,armor:G.shop.armor,engine:G.shop.engine,
-              missile:!!G.shop.missile},
+              missile:!!G.shop.missile,dozer:!!G.shop.dozer,cage:!!G.shop.cage,
+              repairKit:!!G.shop.repairKit,paint:G.shop.paint|0,
+              supportArtillery:!!G.shop.supportArtillery,
+              supportHeli:!!G.shop.supportHeli,
+              supportAirstrike:!!G.shop.supportAirstrike},
         equipSmoke:!!G.equipSmoke,equipMissile:!!G.equipMissile,
+        equipSupport:G.equipSupport||null,
         autoAim:!!G.autoAim,opId:G.opId,ops:{},completedOps:{},
         replayOps:{},seenIntro:{},soundMode:soundMode,opSeen:!!opSeen};
       OPS.forEach(function(def){
@@ -3428,12 +3667,22 @@
       G.credits=Math.max(0,Math.round(saveNum(d.credits,0,1e9,2500)));
       G.creditsAtSortie=G.credits;
       var shop=(d.shop&&typeof d.shop==='object')?d.shop:{};
-      G.shop.cannon=Math.round(saveNum(shop.cannon,0,3,0));
-      G.shop.armor=Math.round(saveNum(shop.armor,0,3,0));
-      G.shop.engine=Math.round(saveNum(shop.engine,0,3,0));
+      G.shop.cannon=Math.round(saveNum(shop.cannon,0,5,0));
+      G.shop.armor=Math.round(saveNum(shop.armor,0,5,0));
+      G.shop.engine=Math.round(saveNum(shop.engine,0,5,0));
       G.shop.missile=!!shop.missile;
+      G.shop.dozer=!!shop.dozer; G.shop.cage=!!shop.cage;
+      G.shop.repairKit=!!shop.repairKit;
+      G.shop.paint=Math.round(saveNum(shop.paint,0,3,0));
+      G.shop.supportArtillery=!!shop.supportArtillery;
+      G.shop.supportHeli=!!shop.supportHeli;
+      G.shop.supportAirstrike=!!shop.supportAirstrike;
       G.equipSmoke=(d.equipSmoke!==false);
       G.equipMissile=!!d.equipMissile&&G.shop.missile;
+      G.equipSupport=(d.equipSupport==='artillery'&&G.shop.supportArtillery)||
+        (d.equipSupport==='heli'&&G.shop.supportHeli)||
+        (d.equipSupport==='airstrike'&&G.shop.supportAirstrike)?
+        d.equipSupport:null;
       G.autoAim=(d.autoAim!==false);
       var ops=(d.ops&&typeof d.ops==='object')?d.ops:{};
       OPS.forEach(function(def){
@@ -3473,7 +3722,7 @@
       soundMode=Math.round(saveNum(d.soundMode,0,2,0));
       opSeen=!!d.opSeen;
       // hull HP, clamped to the armor level's maximum
-      player.maxHp=[100,120,145,175][G.shop.armor];
+      player.maxHp=[100,120,145,175,210,250][G.shop.armor];
       player.hp=saveNum(d.hp,0,player.maxHp,player.maxHp);
       saveExists=true;
       return true;
@@ -3503,8 +3752,11 @@
     try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
     var inContracts=$('contracts').classList.contains('on');
     G.credits=2500; G.creditsAtSortie=2500;
-    G.shop={cannon:0,armor:0,engine:0,missile:false};
-    G.equipSmoke=true; G.equipMissile=false;
+    G.shop={cannon:0,armor:0,engine:0,missile:false,dozer:false,cage:false,
+            repairKit:false,paint:0,supportArtillery:false,supportHeli:false,
+            supportAirstrike:false};
+    G.equipSmoke=true; G.equipMissile=false; G.equipSupport=null;
+    G.supportLeft=2; G.supportCd=0; clearSupportFx();
     G.ops={valley:freshOp(),night:freshOp(),port:freshOp(),
            fortress:freshOp()};
     G.opId='valley'; G.op=G.ops.valley; NODES=OPS[0].nodes;
@@ -3514,7 +3766,7 @@
     soundMode=0; updateSoundButtons();
     player.maxHp=100; player.hp=100; player.alive=true;
     applyUpgrades();
-    syncEquipRows(); syncMissileRow(); setAutoAim(true);
+    syncEquipRows(); syncMissileRow(); syncSupportRow(); setAutoAim(true);
     backToHangar(); // valley theme + fresh hangar behind the title
     if(inContracts){ renderContracts(); $('contracts').classList.add('on'); }
     updateTitleStart();
@@ -3604,6 +3856,7 @@
     fireBtn:$('fireBtn'),smokeBtn:$('smokeBtn'),missileBtn:$('missileBtn'),
     smokeState:$('smokeState'),missileState:$('missileState'),
     fieldRepairBtn:$('fieldRepairBtn'),fieldRepairState:$('fieldRepairState'),
+    supportBtn:$('supportBtn'),supportState:$('supportState'),
     countdown:$('countdown'),countdownTime:$('countdownTime'),
     repairMark:$('repairMark'),repairMarkFill:$('repairMarkFill'),
     minimap:$('minimap').getContext('2d'), controlGuide:$('controlGuide')
@@ -3671,14 +3924,22 @@
       g.fillStyle='rgba(60,110,140,0.75)';
       g.fillRect(mx(BOUND),0,S-mx(BOUND),S);
     }
+    /* v1-18a: destruction targets are pulsing red dots with a pale
+       rim on the minimap (depot props + raid trucks), matching the
+       red diamond markers in the 3D view. */
+    var objPulse=5.6+1.5*Math.sin(G.time*5);
+    function objDot(x,z){
+      g.fillStyle='#ff2c1c'; g.strokeStyle='#ffd9d2'; g.lineWidth=2;
+      g.beginPath(); g.arc(mx(x),mz(z),objPulse,0,7); g.fill(); g.stroke();
+    }
     trucks.forEach(function(t){
       if(!t.alive)return;
-      g.fillStyle='#e0a83a'; g.fillRect(mx(t.x)-4,mz(t.z)-4,8,8);
+      if(G.missionType==='raid')objDot(t.x,t.z);
+      else{g.fillStyle='#e0a83a'; g.fillRect(mx(t.x)-4,mz(t.z)-4,8,8);}
     });
     if(G.missionType==='depot'){
       dynamics.forEach(function(o){
-        if(!o.alive||!o.depotTarget)return;
-        g.fillStyle='#ffa028'; g.fillRect(mx(o.x)-3.5,mz(o.z)-3.5,7,7);
+        if(o.alive&&o.depotTarget)objDot(o.x,o.z);
       });
     }
     barrageMarks.forEach(function(b){
@@ -3748,9 +4009,13 @@
     updateCredits();
     if(reason)toast(reason+'　+'+fmt(n)+' Cr');
   }
-  function damageUnit(u,dmg,byTeam){
+  function damageUnit(u,dmg,byTeam,source){
     if(u.isProp){ damageProp(u,dmg,byTeam); return; }
     if(!u.alive||G.state!=='playing'||G.paused)return;
+    /* v1-18a cage armour: blast / missile / drone-type damage to the
+       player is cut by 40% (cannon shells are unaffected). */
+    if(u===player&&G.shop.cage&&
+       (source==='blast'||source==='missile'||source==='drone'))dmg*=.6;
     u.hp-=dmg; u.hitFlash=1;
     var p=unitPos(u);
     burst(p.x,p.y,p.z,8,0xffb050,6,1.3,.45,4);
@@ -3800,29 +4065,33 @@
       toast('要塞重戦車を撃破！');
     }
     if(u.kind==='truck'){ u.obstacle.alive=false; G.trucksDown++; }
+    if(u.objFoot)u.objFoot.visible=false;
     G.kills++;
     u.group.visible=false;
     if(G.lockTarget===u){G.lockTarget=null;G.lockTimer=0;}
     addCredits(u.reward,u.name+'撃破');
+    if(u.kind==='truck'&&G.missionType==='raid')
+      toast('目標破壊 '+G.trucksDown+'/3（残り '+(3-G.trucksDown)+'台）');
     if(!u.isBoss){
       var lines=['やったな07。その調子だ','撃破確認。報酬は振り込んでおく','いい腕だ。検問所まであと少しだ'];
       radio('司令',lines[Math.floor(Math.random()*lines.length)]);
     }
   }
-  function explodeAt(x,y,z,radius,dmg,team){
+  function explodeAt(x,y,z,radius,dmg,team,source,safe){
     explosionFx(x,y,z,true);
     SFX.explosion(true);
     if(!reducedMotion){
       var d=dist2D(x,z,player.x,player.z);
       if(d<34)G.shake=Math.max(G.shake,.55*(1-d/34));
     }
-    var targets=allTargetsFor(team).concat(team==='enemy'?[]:[player,ally].filter(function(t){return t.alive;}));
-    // fuel hurts everyone nearby
-    var everyone=[player,ally,escort].concat(enemies).concat(trucks).filter(function(t){return t.alive;});
+    // fuel hurts everyone nearby; support fire (safe) never hurts
+    // the player, the ally or the escort truck
+    var everyone=(safe?[]:[player,ally,escort]).concat(enemies).concat(trucks)
+      .filter(function(t){return t.alive;});
     everyone.forEach(function(t){
       var p=unitPos(t);
       var d=Math.sqrt((p.x-x)*(p.x-x)+(p.y-y)*(p.y-y)+(p.z-z)*(p.z-z));
-      if(d<radius+2.4)damageUnit(t,dmg*(1-d/(radius+4)),team);
+      if(d<radius+2.4)damageUnit(t,dmg*(1-d/(radius+4)),team,source||'blast');
     });
     obstacles.forEach(function(o){
       if(!o.alive||(o.kind!=='crate'&&o.kind!=='fuel'&&o.kind!=='barricade'&&o.kind!=='container'&&o.kind!=='building'))return;
@@ -3905,6 +4174,7 @@
     if(o.kind==='fuel'){
       explodeAt(o.x,2,o.z,11,55,team);
       if(team==='player')addCredits(120,'燃料タンク爆破');
+      objectiveToast(o);
     }else if(o.kind==='container'){
       burst(o.x,1.4,o.z,24,0x9a9280,7,1.8,.9,5.5);
       burst(o.x,.8,o.z,10,0x5d5648,5,2,1.2,3.5);
@@ -3919,7 +4189,16 @@
       burst(o.x,1,o.z,16,0x9a7a48,6,1.5,.8,5);
       SFX.explosion(false);
       if(team==='player')addCredits(60,'木箱破壊');
+      objectiveToast(o);
     }
+  }
+  /* v1-18a: after a depot target dies (chain explosions included, so
+     the count is final) the toast reads the counter and the rest. */
+  function objectiveToast(o){
+    if(G.missionType!=='depot'||!o.depotTarget)return;
+    var down=dynamics.filter(function(d){return d.depotTarget&&!d.alive;}).length;
+    toast('目標破壊 '+down+'/'+G.depotTotal+
+      '（残り '+(G.depotTotal-down)+'個）');
   }
 
   /* v1-16a building collapse: the group sinks/flattens over ~1.7s
@@ -4067,7 +4346,7 @@
         }
       }
     }
-    fireShell(from,dir,speed,G.cannonDamage,'player',aimY);
+    fireShell(from,dir,speed,G.cannonDamage,'player',aimY,'cannon');
     muzzleFlash(from,dir);
     SFX.cannon();
     if(!reducedMotion)G.shake=Math.max(G.shake,.22);
@@ -4080,7 +4359,7 @@
     var dist=dist2D(from.x,from.z,tp.x,tp.z);
     var speed=u.isBoss?64:(u.kind==='turret'?52:56);
     var aimY=(tp.y-from.y)/(dist/speed)+5.5*(dist/speed)+rand(-.45,.45);
-    fireShell(from,dir,speed,damage,u===ally?'ally':'enemy',aimY);
+    fireShell(from,dir,speed,damage,u===ally?'ally':'enemy',aimY,u.kind);
     muzzleFlash(from,dir);
     u.recoil=1;
     if(u===ally)SFX.cannon(); else SFX.enemyCannon();
@@ -4127,6 +4406,282 @@
     toast('ロックオン中…');
   }
 
+
+  /* ================= v1-18a: support requests =================
+     One equipped type (artillery / attack heli / airstrike), two
+     calls per sortie, a long cooldown, no friendly fire. The target
+     is the lock / auto / priority position, else the aim point.
+     Damage is capped so even the airstrike cannot one-shot the boss
+     (420 HP): artillery ~6x34 falloff, heli gun + 2 rockets,
+     airstrike 8 bombs in a line with falloff. */
+  var supportMark=null, heliParts=null, bomberParts=null;
+  function buildSupportModels(){
+    if(supportMark)return;
+    var ring=new THREE.Mesh(new THREE.RingGeometry(7.6,8.6,44),
+      new THREE.MeshBasicMaterial({color:0xff5030,transparent:true,
+        opacity:.8,depthWrite:false,side:THREE.DoubleSide}));
+    ring.rotation.x=-Math.PI/2; ring.renderOrder=4;
+    supportMark=new THREE.Group(); supportMark.add(ring);
+    var cross1=box(15,.1,.7,new THREE.MeshBasicMaterial({color:0xff5030,
+      transparent:true,opacity:.55,depthWrite:false}),0,0,0,0,supportMark);
+    var cross2=box(.7,.1,15,cross1.material,0,0,0,0,supportMark);
+    cross1.castShadow=cross2.castShadow=false;
+    supportMark.position.y=.14; supportMark.visible=false;
+    scene.add(supportMark);
+    // attack helicopter: angular hull, stub wings, rocket pods, rotor
+    var hg=new THREE.Group();
+    box(2.0,1.7,5.6,MAT.grey,0,0,0,0,hg);
+    box(1.7,1.1,1.8,MAT.darkMetal,0,-.15,-3.2,0,hg);      // nose / cockpit
+    box(1.5,.7,.2,MAT.barrel,0,.25,-4.05,0,hg);           // windshield
+    var tail=box(.55,.7,4.6,MAT.grey,0,.35,4.6,0,hg);
+    box(.18,1.5,1.0,MAT.darkMetal,0,.95,6.7,0,hg);        // tail fin
+    box(2.4,.16,.8,MAT.darkMetal,0,.75,6.4,0,hg);
+    box(5.6,.32,1.3,MAT.grey,0,-.25,-.4,0,hg);            // stub wings
+    [-2.5,2.5].forEach(function(dx){
+      var pod=cyl(.42,.42,2.2,MAT.darkMetal,dx,-.75,-.4,10,hg);
+      pod.rotation.x=Math.PI/2;
+      var skid=box(.16,.16,4.6,MAT.darkMetal,dx*.62,-1.55,-.4,0,hg);
+      box(.14,.8,.14,MAT.darkMetal,dx*.62,-1.1,-2.1,0,hg);
+      box(.14,.8,.14,MAT.darkMetal,dx*.62,-1.1,1.3,0,hg);
+    });
+    var chin=cyl(.11,.13,1.7,MAT.barrel,0,-.85,-3.9,8,hg);
+    chin.rotation.x=Math.PI/2-.35;
+    cyl(.5,.6,.7,MAT.darkMetal,0,1.15,-.2,10,hg);
+    var rotor=new THREE.Group(); rotor.position.set(0,1.62,-.2); hg.add(rotor);
+    box(13.5,.09,.62,MAT.darkMetal,0,0,0,0,rotor);
+    box(.62,.09,13.5,MAT.darkMetal,0,0,0,0,rotor);
+    var disc=new THREE.Mesh(new THREE.CircleGeometry(6.9,30),
+      new THREE.MeshBasicMaterial({color:0x2a2a26,transparent:true,
+        opacity:.22,side:THREE.DoubleSide,depthWrite:false}));
+    disc.rotation.x=-Math.PI/2; rotor.add(disc);
+    var tailRotor=box(.1,2.0,.34,MAT.darkMetal,.42,.95,6.7,0,hg);
+    hg.traverse(function(o){if(o.isMesh)o.castShadow=true;});
+    hg.visible=false; scene.add(hg);
+    heliParts={group:hg,rotor:rotor,tailRotor:tailRotor};
+    // bomber: long fuselage, straight wing, twin tails, 4 engines
+    var bg=new THREE.Group();
+    var fus=cyl(1.25,1.05,15,MAT.grey,0,0,0,12,bg);
+    fus.rotation.x=Math.PI/2;
+    var nose=new THREE.Mesh(new THREE.ConeGeometry(1.2,3.4,12),MAT.grey);
+    nose.rotation.x=-Math.PI/2; nose.position.set(0,0,-9.1); bg.add(nose);
+    box(19,.42,3.4,MAT.grey,0,.25,-1.2,0,bg);             // main wing
+    box(7.5,.34,2.0,MAT.grey,0,.7,6.6,0,bg);              // tailplane
+    [-3.2,3.2].forEach(function(dx){
+      box(.3,2.6,2.2,MAT.darkMetal,dx,1.6,6.6,0,bg);
+    });
+    [-6.4,-2.6,2.6,6.4].forEach(function(dx){
+      var eng=cyl(.62,.62,3.2,MAT.darkMetal,dx,-.55,-2.2,10,bg);
+      eng.rotation.x=Math.PI/2;
+    });
+    box(2.2,1.0,5.5,MAT.darkMetal,0,-1.15,.6,0,bg);       // bomb bay
+    bg.traverse(function(o){if(o.isMesh)o.castShadow=true;});
+    bg.visible=false; scene.add(bg);
+    bomberParts={group:bg};
+  }
+  function clearSupportFx(){
+    if(G.supportFx){
+      (G.supportFx.bombs||[]).forEach(function(b){scene.remove(b.m);});
+      (G.supportFx.rockets||[]).forEach(function(r){scene.remove(r.m);});
+    }
+    G.supportFx=null;
+    if(supportMark)supportMark.visible=false;
+    if(heliParts)heliParts.group.visible=false;
+    if(bomberParts)bomberParts.group.visible=false;
+  }
+  var supportBtnLabel='';
+  function updateSupportBtn(){
+    if(!el.supportBtn)return;
+    var def=supportDef(G.equipSupport);
+    var owned=def&&G.shop[def.shopKey];
+    var label,unavail=false;
+    if(!owned){label='未装備';unavail=true;}
+    else if(G.supportLeft<=0){label=def.name.replace('支援','')+' 終了';unavail=true;}
+    else if(G.supportCd>0){label=def.name.replace('支援','')+' '+
+      Math.ceil(G.supportCd)+'秒';unavail=true;}
+    else label=def.name.replace('支援','')+' 残り'+G.supportLeft;
+    if(label!==supportBtnLabel){
+      supportBtnLabel=label; el.supportState.textContent=label;
+    }
+    el.supportBtn.classList.toggle('unavailable',unavail);
+  }
+  function supportTargetPoint(){
+    var unit=null;
+    if(G.lockTarget&&G.lockTarget.alive)unit=G.lockTarget;
+    else if(G.priorityProp&&G.priorityProp.alive)unit=G.priorityProp;
+    else if(G.autoAim&&G.autoTarget&&G.autoTarget.alive)unit=G.autoTarget;
+    if(unit)return {x:unit.x,z:unit.z,unit:unit.isProp?null:unit};
+    return {x:clamp(player.x+Math.sin(G.aimAngle)*G.aimDist,-BOUND,BOUND),
+            z:clamp(player.z+Math.cos(G.aimAngle)*G.aimDist,-BOUND,BOUND),
+            unit:null};
+  }
+  function useSupport(){
+    if(G.state!=='playing'||G.paused||!player.alive)return;
+    var def=supportDef(G.equipSupport);
+    if(!def||!G.shop[def.shopKey]){
+      toast('支援要請は未装備（ショップで解放し作戦マップで装備）');
+      SFX.denied(); return;
+    }
+    if(G.supportFx){toast('支援部隊が展開中');SFX.denied();return;}
+    if(G.supportLeft<=0){toast('支援要請はこの出撃では終了');SFX.denied();return;}
+    if(G.supportCd>0){
+      toast('支援要請は再使用まであと'+Math.ceil(G.supportCd)+'秒');
+      SFX.denied(); return;
+    }
+    buildSupportModels();
+    var tp=supportTargetPoint();
+    var dx=tp.x-player.x,dz=tp.z-player.z;
+    var dl=Math.sqrt(dx*dx+dz*dz);
+    var dirX=dl>4?dx/dl:Math.sin(G.aimAngle);
+    var dirZ=dl>4?dz/dl:Math.cos(G.aimAngle);
+    G.supportLeft--; G.supportCd=def.cd;
+    G.supportFx={kind:def.key,t:0,x:tp.x,z:tp.z,unit:tp.unit,
+      dirX:dirX,dirZ:dirZ,shots:0,next:.75,gun:0,rockets:[],bombs:[],
+      dropped:0};
+    supportMark.position.set(tp.x,.14,tp.z);
+    supportMark.visible=true;
+    if(def.key==='artillery'){
+      radio('砲兵隊','支援要請、了解。砲撃を開始する');
+      SFX.lock();
+    }else if(def.key==='heli'){
+      radio('ヘリ隊','支援要請、了解。攻撃ヘリが向かう');
+      SFX.heli();
+      var fx=G.supportFx;
+      fx.fromX=player.x-dirX*58-dirZ*20; fx.fromZ=player.z-dirZ*58+dirX*20;
+      fx.hoverX=tp.x-dirX*15-dirZ*9; fx.hoverZ=tp.z-dirZ*15+dirX*9;
+      heliParts.group.visible=true;
+      heliParts.group.position.set(fx.fromX,18,fx.fromZ);
+    }else{
+      radio('爆撃隊','支援要請、了解。空爆コースに入る');
+      SFX.jet();
+      bomberParts.group.visible=true;
+    }
+    toast(def.name+' 要請（残り'+G.supportLeft+'回）');
+    updateSupportBtn();
+  }
+  function supportAim(fx){
+    if(fx.unit&&fx.unit.alive)return {x:fx.unit.x,z:fx.unit.z};
+    return {x:fx.x,z:fx.z};
+  }
+  function updateSupport(dt){
+    if(G.supportCd>0){
+      G.supportCd=Math.max(0,G.supportCd-dt); updateSupportBtn();
+    }
+    var fx=G.supportFx; if(!fx)return;
+    fx.t+=dt;
+    if(supportMark&&supportMark.visible){
+      var aim0=supportAim(fx);
+      supportMark.position.set(aim0.x,.14,aim0.z);
+      var ms=1+.1*Math.sin(G.time*7);
+      supportMark.scale.set(ms,1,ms);
+      supportMark.children[0].material.opacity=.6+.3*Math.sin(G.time*7);
+    }
+    if(fx.kind==='artillery'){
+      fx.next-=dt;
+      if(fx.next<=0&&fx.shots<6){
+        fx.next=.38;
+        var a=Math.random()*Math.PI*2;
+        var rr=fx.shots===0?0:rand(2.5,9);
+        var ca=supportAim(fx); // observed fire: shells follow a moving target
+        var sx=clamp(ca.x+Math.cos(a)*rr,-BOUND,BOUND);
+        var sz=clamp(ca.z+Math.sin(a)*rr,-BOUND,BOUND);
+        burst(sx,7,sz,5,0xffd890,3,1,.35,1); // incoming streak flash
+        explodeAt(sx,1,sz,6.5,34,'player','blast',true);
+        fx.shots++;
+      }
+      if(fx.shots>=6&&fx.t>3.4)clearSupportFx();
+    }else if(fx.kind==='heli'){
+      var aim=supportAim(fx);
+      var g=heliParts.group;
+      heliParts.rotor.rotation.y+=dt*26;
+      heliParts.tailRotor.rotation.x+=dt*34;
+      var hoverX=aim.x-fx.dirX*15-fx.dirZ*9;
+      var hoverZ=aim.z-fx.dirZ*15+fx.dirX*9;
+      if(fx.t<1.6){ // fly in
+        var k=fx.t/1.6, e=k*k*(3-2*k);
+        g.position.set(lerp(fx.fromX,hoverX,e),lerp(18,15,e),
+          lerp(fx.fromZ,hoverZ,e));
+      }else if(fx.t<4.4){ // strafe: chin gun + 2 rockets
+        g.position.set(hoverX+Math.sin(G.time*1.3)*1.6,
+          15+Math.sin(G.time*2.2)*.5,hoverZ+Math.cos(G.time*1.1)*1.6);
+        fx.gun-=dt;
+        if(fx.gun<=0){
+          fx.gun=.13; SFX.gun();
+          var gx=aim.x+rand(-2.6,2.6),gz=aim.z+rand(-2.6,2.6);
+          burst(gx,1.1,gz,3,0xffc060,4,1,.3,2.5);
+          enemies.concat(trucks).forEach(function(u){
+            if(u.alive&&dist2D(u.x,u.z,gx,gz)<4.6)
+              damageUnit(u,2.2,'player','cannon');
+          });
+          dynamics.forEach(function(o){
+            if(o.alive&&dist2D(o.x,o.z,gx,gz)<o.r+1.5)damageProp(o,2.2,'player');
+          });
+        }
+        [2.3,3.4].forEach(function(rt,i){
+          if(fx.t>=rt&&fx.rockets.length===i){
+            var rm=new THREE.Mesh(missileGeo,MAT.grey);
+            rm.position.copy(g.position); rm.position.y-=1.2;
+            scene.add(rm);
+            fx.rockets.push({m:rm,vel:new THREE.Vector3(0,-2,0),life:0});
+            SFX.missile();
+          }
+        });
+      }else if(fx.t<6){ // depart
+        var k2=(fx.t-4.4)/1.6;
+        g.position.set(hoverX-fx.dirX*55*k2,15+9*k2,hoverZ-fx.dirZ*55*k2);
+      }else{ clearSupportFx(); return; }
+      g.rotation.y=Math.atan2(aim.x-g.position.x,aim.z-g.position.z)+Math.PI;
+      g.rotation.z=Math.sin(G.time*1.7)*.06;
+      if(Math.random()<dt*20) // rotor wash dust under the heli
+        spawnParticle(g.position.x+rand(-5,5),.6,g.position.z+rand(-5,5),
+          {color:0xa89a78,size:rand(2,3.6),life:.8,grow:2.4,opacity:.32,
+           vx:rand(-3,3),vz:rand(-3,3),vy:.4});
+      for(var ri=fx.rockets.length-1;ri>=0;ri--){
+        var r=fx.rockets[ri]; r.life+=dt;
+        var dest=new THREE.Vector3(aim.x,1.2,aim.z);
+        var to=dest.clone().sub(r.m.position);
+        var dist=to.length();
+        r.vel.lerp(to.normalize().multiplyScalar(40),clamp(dt*3.4,0,1));
+        r.m.position.addScaledVector(r.vel,dt);
+        r.m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),
+          r.vel.clone().normalize());
+        spawnParticle(r.m.position.x,r.m.position.y,r.m.position.z,
+          {color:0xffa050,size:.8,life:.3,grow:1,opacity:.8,drag:2});
+        if(dist<3.2||r.life>3){
+          explodeAt(aim.x,1.2,aim.z,6,30,'player','missile',true);
+          scene.remove(r.m); fx.rockets.splice(ri,1);
+        }
+      }
+    }else if(fx.kind==='airstrike'){
+      var bg=bomberParts.group;
+      var ba=supportAim(fx), bk=Math.min(1,dt*1.5);
+      fx.x+=(ba.x-fx.x)*bk; fx.z+=(ba.z-fx.z)*bk;
+      var travel=-100+fx.t*58; // along dir, through the target point
+      bg.position.set(fx.x+fx.dirX*travel,27,fx.z+fx.dirZ*travel);
+      bg.rotation.y=Math.atan2(fx.dirX,fx.dirZ)+Math.PI;
+      bg.rotation.z=Math.sin(G.time*.9)*.03;
+      while(fx.dropped<8&&travel>=(fx.dropped-3.5)*7-16){
+        var bx=fx.x+fx.dirX*(fx.dropped-3.5)*7;
+        var bz=fx.z+fx.dirZ*(fx.dropped-3.5)*7;
+        var bm=new THREE.Mesh(new THREE.CylinderGeometry(.34,.42,1.9,9),
+          MAT.darkMetal);
+        bm.position.set(bx,25,bz); bm.castShadow=true;
+        scene.add(bm);
+        fx.bombs.push({m:bm,vy:-4,x:bx,z:bz});
+        fx.dropped++;
+      }
+      for(var bi=fx.bombs.length-1;bi>=0;bi--){
+        var b=fx.bombs[bi];
+        b.vy-=26*dt; b.m.position.y+=b.vy*dt;
+        b.m.rotation.x+=dt*2.2;
+        if(b.m.position.y<=.6){
+          explodeAt(b.x,1,b.z,8,55,'player','blast',true);
+          scene.remove(b.m); fx.bombs.splice(bi,1);
+        }
+      }
+      if(travel>105&&fx.bombs.length===0)clearSupportFx();
+    }
+  }
+
   /* ================= mission flow ================= */
   var enemySpawns=[
     {x:-14,z:-30,h:Math.PI},{x:16,z:-24,h:Math.PI},{x:0,z:-66,h:0},
@@ -4146,10 +4701,11 @@
      The fee is paid up front: moving the stick (or tapping the button
      again) interrupts with no refund, healed HP stays. Aborting the
      sortie does not refund it either (see abortMission). */
-  var FIELD_REPAIR_TIME=4, FIELD_REPAIR_CD=30,
-      FIELD_REPAIR_PER_HP=8, FIELD_REPAIR_MIN=200;
+  var FIELD_REPAIR_CD=30, FIELD_REPAIR_PER_HP=8, FIELD_REPAIR_MIN=200;
+  /* v1-18a repair-kit upgrade: 75% of max HP in 2.5s (was 50% / 4s) */
+  function fieldRepairTime(){ return G.shop.repairKit?2.5:4; }
   function fieldRepairPlan(){
-    var heal=Math.min(Math.ceil(player.maxHp*.5),
+    var heal=Math.min(Math.ceil(player.maxHp*(G.shop.repairKit?.75:.5)),
       Math.max(0,player.maxHp-player.hp));
     return {heal:heal,
       cost:Math.max(FIELD_REPAIR_MIN,Math.ceil(heal*FIELD_REPAIR_PER_HP))};
@@ -4213,7 +4769,8 @@
       toast('停止してから修理してください'); SFX.denied(); return;
     }
     G.credits-=plan.cost; G.fieldRepairSpent+=plan.cost;
-    G.fieldRepair=FIELD_REPAIR_TIME; G.fieldRepairHeal=plan.heal;
+    G.fieldRepair=G.fieldRepairTotal=fieldRepairTime();
+    G.fieldRepairHeal=plan.heal;
     player.speed=0;
     updateCredits(); SFX.lock();
     toast('修理開始（-'+fmt(plan.cost)+' Cr）移動・射撃不可');
@@ -4230,7 +4787,7 @@
       }else{
         var step=Math.min(dt,G.fieldRepair);
         player.hp=Math.min(player.maxHp,
-          player.hp+G.fieldRepairHeal/FIELD_REPAIR_TIME*step);
+          player.hp+G.fieldRepairHeal/(G.fieldRepairTotal||4)*step);
         G.fieldRepair-=dt;
         updateHp();
         if(Math.random()<dt*12)
@@ -4475,6 +5032,7 @@
     el.missileBtn.style.display=G.equipMissile?'':'none';
     G.fieldRepair=0; G.fieldRepairCd=0; G.fieldRepairHeal=0;
     G.fieldRepairSpent=0; updateFieldRepairBtn();
+    G.supportLeft=2; G.supportCd=0; clearSupportFx(); updateSupportBtn();
     G.tapAimAngle=null;
     el.controlGuide.classList.add('on'); G.guideTimer=5;
     if(retreat){
@@ -4517,6 +5075,7 @@
     $('escortWrap').classList.remove('on');
     $('bossWrap').classList.remove('on');
     barrageMarks.forEach(function(b){b.active=false;b.g.visible=false;});
+    clearSupportFx();
     var retreat=(G.missionType==='retreat');
     var replayNode=!!G.replayNode&&!retreat; // v1-13a
     var node=retreat?null:NODES[G.missionNode];
@@ -4677,6 +5236,7 @@
   }
   function backToHangar(){
     guardClicks();
+    clearSupportFx();
     G.earlyAssault=false;
     G.replayNode=false; // v1-13a: selection may stay on a cleared node
     $('contracts').classList.remove('on');
@@ -5023,38 +5583,90 @@
      Three upgrade lines Lv0-3 + purchasable missile. Smoke is owned
      from the start. Upgrades are shared across all operations and
      change both performance and the tank's look. */
+  /* v1-18a: upgrade lines grow to Lv5 (Lv4 12,000 / Lv5 20,000 Cr —
+     a sink for late-game credits), plus purchasable extra equipment,
+     three support requests and free paint. The shop is tabbed
+     (強化 / 追加装備 / 支援要請 / 塗装) so every tab fits one phone
+     screen with the tank still visible behind/above the panel. */
   var SHOP_DEFS=[
-    {key:'cannon',name:'主砲',prices:[3000,6000,10000],
-     effect:function(lv){return '威力 '+[36,42,49,57][lv]+'・装填 '+[1.55,1.45,1.36,1.28][lv].toFixed(2)+'秒';},
-     note:'砲身が長く太くなる'},
-    {key:'armor',name:'装甲',prices:[2500,5000,8500],
-     effect:function(lv){return '最大耐久 '+[100,120,145,175][lv]+'（速度 '+(lv===0?'通常':'-'+[0,3,6,10][lv]+'%')+'）';},
-     note:'車体側面にブロックが増える'},
-    {key:'engine',name:'エンジン',prices:[2000,4500,8000],
-     effect:function(lv){return '速度・旋回 +'+[0,12,24,38][lv]+'%';},
+    {key:'cannon',name:'主砲',prices:[3000,6000,10000,12000,20000],
+     effect:function(lv){return '威力 '+[36,42,49,57,66,76][lv]+'・装填 '+[1.55,1.45,1.36,1.28,1.21,1.14][lv].toFixed(2)+'秒';},
+     note:'砲身が長く太くなる（Lv4から放熱スリーブ）'},
+    {key:'armor',name:'装甲',prices:[2500,5000,8500,12000,20000],
+     effect:function(lv){return '最大耐久 '+[100,120,145,175,210,250][lv]+'（速度 '+(lv===0?'通常':'-'+[0,3,6,10,14,18][lv]+'%')+'）';},
+     note:'車体・砲塔にブロックが増える'},
+    {key:'engine',name:'エンジン',prices:[2000,4500,8000,12000,20000],
+     effect:function(lv){return '速度・旋回 +'+[0,12,24,38,50,64][lv]+'%';},
      note:'後部排気まわりが変わる'}
   ];
   var MISSILE_PRICE=4000;
+  var EXTRA_DEFS=[
+    {key:'dozer',name:'ドーザーブレード',price:6000,
+     effect:'前面ブレード。瓦礫で減速しない。木箱・バリケードを押しのけて進める。',
+     note:'速度 -5%'},
+    {key:'cage',name:'ケージ装甲',price:7000,
+     effect:'側面ケージ。爆発・ミサイル・ドローン系の被ダメージ -40%（主砲弾は対象外）。',
+     note:'速度 -3%'},
+    {key:'repairKit',name:'修理キット強化',price:5000,
+     effect:'戦闘中の修理が最大耐久の75%回復・2.5秒に（通常は50%・4秒）。',
+     note:'後部に修理箱と工具が付く'}
+  ];
+  var SUPPORT_DEFS=[
+    {key:'artillery',shopKey:'supportArtillery',name:'砲撃支援',price:8000,cd:45,
+     effect:'照準位置周辺へ6発の砲撃。中範囲・中威力。',
+     note:'再使用45秒・1出撃2回'},
+    {key:'heli',shopKey:'supportHeli',name:'ヘリ支援',price:14000,cd:45,
+     effect:'攻撃ヘリが飛来し機銃掃射＋ロケット2発。移動する敵も追う。',
+     note:'再使用45秒・1出撃2回'},
+    {key:'airstrike',shopKey:'supportAirstrike',name:'空爆',price:22000,cd:60,
+     effect:'爆撃機が通過し直線状に爆弾8発。大威力・広範囲。',
+     note:'再使用60秒・1出撃2回'}
+  ];
+  function supportDef(key){
+    for(var i=0;i<SUPPORT_DEFS.length;i++)
+      if(SUPPORT_DEFS[i].key===key)return SUPPORT_DEFS[i];
+    return null;
+  }
+  var PAINTS=[
+    {name:'オリーブ',swatch:'#52573a',mat:function(){return MAT.olive;}},
+    {name:'サンド',swatch:'#9a865c',mat:function(){return MAT.paintSand;}},
+    {name:'スレート',swatch:'#5c6468',mat:function(){return MAT.paintSlate;}},
+    {name:'ラスト',swatch:'#7a4c34',mat:function(){return MAT.paintRust;}}
+  ];
+  var shopTab='upgrade';
   function applyUpgrades(){
     var c=G.shop.cannon,a=G.shop.armor,e=G.shop.engine;
-    G.cannonDamage=[36,42,49,57][c];
-    G.reloadTime=[1.55,1.45,1.36,1.28][c];
-    var newMax=[100,120,145,175][a];
+    G.cannonDamage=[36,42,49,57,66,76][c];
+    G.reloadTime=[1.55,1.45,1.36,1.28,1.21,1.14][c];
+    var newMax=[100,120,145,175,210,250][a];
     if(newMax>player.maxHp)player.hp+=newMax-player.maxHp;
     player.maxHp=newMax;
     player.hp=clamp(player.hp,0,player.maxHp);
-    G.speedMul=[1,1.12,1.24,1.38][e]*[1,.97,.94,.90][a];
-    G.turnMul=[1,1.12,1.24,1.38][e];
-    // cannon look: longer, thicker barrel
-    var lenScale=[1,1.18,1.36,1.55][c], thick=[1,1.25,1.5,1.8][c];
+    G.speedMul=[1,1.12,1.24,1.38,1.50,1.64][e]*[1,.97,.94,.90,.86,.82][a]*
+      (G.shop.dozer?.95:1)*(G.shop.cage?.97:1);
+    G.turnMul=[1,1.12,1.24,1.38,1.50,1.64][e];
+    // cannon look: longer, thicker barrel (+ Lv4/5 sleeves, bigger brake)
+    var lenScale=[1,1.18,1.36,1.55,1.72,1.9][c],
+        thick=[1,1.25,1.5,1.8,2.05,2.3][c];
     var blen=4.6*lenScale;
     playerParts.barrel.scale.set(thick,lenScale,thick);
     playerParts.barrel.position.z=-.3-blen/2;
-    playerParts.muzzle.scale.set(thick,1,thick);
+    playerParts.muzzle.scale.set(thick,[1,1,1,1,1.25,1.5][c],thick);
     playerParts.muzzle.position.z=-.3-blen+.35;
     playerParts.tip.position.z=-.3-blen-.1;
+    cannonSleeves.forEach(function(sv){
+      sv.visible=c>=sv.userData.lv;
+      var st=thick*1.18;
+      sv.scale.set(st,1,st);
+      sv.position.z=-.3-blen*sv.userData.frac;
+    });
     armorG.children.forEach(function(b){b.visible=b.userData.lv<=a;});
     engineG.children.forEach(function(b){b.visible=b.userData.lv<=e;});
+    dozerG.visible=!!G.shop.dozer;
+    cageG.visible=!!G.shop.cage;
+    repairKitG.visible=!!G.shop.repairKit;
+    var paintMat=PAINTS[clamp(G.shop.paint|0,0,3)].mat();
+    playerBodyMeshes.forEach(function(m){m.material=paintMat;});
     playerParts.missileG.visible=!!(G.shop.missile&&G.equipMissile);
     updateHp();
   }
@@ -5067,49 +5679,126 @@
       '照準内の敵をロックオンして大ダメージ。3発まで。':
       '未所持。ショップで購入すると装備できる。ロックオンで大ダメージ、3発まで。';
   }
+  /* v1-18a hangar support picker: owned types are tappable, the
+     equipped one is lit; tapping it again unequips. */
+  function syncSupportRow(){
+    var wrap=$('equipSupport'); if(!wrap)return;
+    wrap.querySelectorAll('[data-support]').forEach(function(b){
+      var def=supportDef(b.getAttribute('data-support'));
+      var owned=def&&G.shop[def.shopKey];
+      b.disabled=!owned;
+      b.classList.toggle('on',owned&&G.equipSupport===def.key);
+      b.textContent=def.name.replace('支援','');
+      b.title=owned?def.name+'を装備':'ショップの「支援要請」で解放（'+
+        fmt(def.price)+' Cr）';
+    });
+    updateSupportBtn();
+  }
   function shopPips(lv){
     var t='';
-    for(var i=0;i<3;i++)t+=(i<lv?'●':'<span class="off">●</span>');
+    for(var i=0;i<5;i++)t+=(i<lv?'●':'<span class="off">●</span>');
     return t;
+  }
+  function buyBtnHtml(key,owned,afford,price,ownedLabel){
+    return '<button type="button" class="shopBuy" data-buy="'+key+'"'+
+      (afford?'':' disabled')+'>'+
+      (owned?ownedLabel:(afford?'購入<small>'+fmt(price)+' Cr</small>':
+        'クレジット不足<small>'+fmt(price)+' Cr</small>'))+'</button>';
   }
   function renderShop(){
     $('shopCreditNum').textContent=fmt(G.credits);
     $('shopHp').textContent='耐久 '+Math.max(0,Math.ceil(player.hp))+'/'+player.maxHp;
-    var html='';
-    SHOP_DEFS.forEach(function(def){
-      var lv=G.shop[def.key], maxed=(lv>=3);
-      var price=maxed?null:def.prices[lv];
-      var afford=!maxed&&G.credits>=price;
-      html+='<div class="shopRow"><div class="shopInfo">'+
-        '<div class="shopName">'+def.name+' Lv'+lv+
-        '<span class="shopPips">'+shopPips(lv)+'</span></div>'+
-        '<div class="shopEffect">現在：'+def.effect(lv)+'　'+def.note+'</div>'+
-        '<div class="shopNext">'+(maxed?'最大Lvに到達':
-          '次 Lv'+(lv+1)+'：'+def.effect(lv+1)+
-          (afford?'':'　あと '+fmt(price-G.credits)+' Cr'))+'</div></div>'+
-        '<button type="button" class="shopBuy" data-buy="'+def.key+'"'+
-        (afford?'':' disabled')+'>'+
-        (maxed?'最大Lv':(afford?'購入<small>'+fmt(price)+' Cr</small>':
-          'クレジット不足<small>'+fmt(price)+' Cr</small>'))+
-        '</button></div>';
+    document.querySelectorAll('[data-shop-tab]').forEach(function(b){
+      b.classList.toggle('on',b.getAttribute('data-shop-tab')===shopTab);
     });
-    var owned=G.shop.missile, mAfford=!owned&&G.credits>=MISSILE_PRICE;
-    html+='<div class="shopRow"><div class="shopInfo">'+
-      '<div class="shopName">対戦車ミサイル'+(owned?'（所持）':'')+'</div>'+
-      '<div class="shopEffect">ロックオンで大ダメージ・3発。煙幕は最初から所持。</div>'+
-      '<div class="shopNext">'+(owned?'装備のON/OFFは作戦マップで切り替え':
-        '購入すると戦闘でミサイルボタンが出る'+
-        (mAfford?'':'　あと '+fmt(MISSILE_PRICE-G.credits)+' Cr'))+'</div></div>'+
-      '<button type="button" class="shopBuy" data-buy="missile"'+
-      (mAfford?'':' disabled')+'>'+
-      (owned?'購入済み':(mAfford?'購入<small>'+fmt(MISSILE_PRICE)+' Cr</small>':
-        'クレジット不足<small>'+fmt(MISSILE_PRICE)+' Cr</small>'))+
-      '</button></div>';
+    var html='';
+    if(shopTab==='upgrade'){
+      SHOP_DEFS.forEach(function(def){
+        var lv=G.shop[def.key], maxed=(lv>=5);
+        var price=maxed?null:def.prices[lv];
+        var afford=!maxed&&G.credits>=price;
+        html+='<div class="shopRow"><div class="shopInfo">'+
+          '<div class="shopName">'+def.name+' Lv'+lv+
+          '<span class="shopPips">'+shopPips(lv)+'</span></div>'+
+          '<div class="shopEffect">現在：'+def.effect(lv)+'　'+def.note+'</div>'+
+          '<div class="shopNext">'+(maxed?'最大Lvに到達':
+            '次 Lv'+(lv+1)+'：'+def.effect(lv+1)+
+            (afford?'':'　あと '+fmt(price-G.credits)+' Cr'))+'</div></div>'+
+          buyBtnHtml(def.key,maxed,afford,price,'最大Lv')+'</div>';
+      });
+      var owned=G.shop.missile, mAfford=!owned&&G.credits>=MISSILE_PRICE;
+      html+='<div class="shopRow"><div class="shopInfo">'+
+        '<div class="shopName">対戦車ミサイル'+(owned?'（所持）':'')+'</div>'+
+        '<div class="shopEffect">ロックオンで大ダメージ・3発。煙幕は最初から所持。</div>'+
+        '<div class="shopNext">'+(owned?'装備のON/OFFは作戦マップで切り替え':
+          '購入すると戦闘でミサイルボタンが出る'+
+          (mAfford?'':'　あと '+fmt(MISSILE_PRICE-G.credits)+' Cr'))+'</div></div>'+
+        buyBtnHtml('missile',owned,mAfford,MISSILE_PRICE,'購入済み')+'</div>';
+    }else if(shopTab==='extra'){
+      EXTRA_DEFS.forEach(function(def){
+        var owned=!!G.shop[def.key];
+        var afford=!owned&&G.credits>=def.price;
+        html+='<div class="shopRow"><div class="shopInfo">'+
+          '<div class="shopName">'+def.name+(owned?'（所持）':'')+'</div>'+
+          '<div class="shopEffect">'+def.effect+'</div>'+
+          '<div class="shopNext">'+def.note+
+          (!owned&&!afford?'　あと '+fmt(def.price-G.credits)+' Cr':'')+
+          '</div></div>'+
+          buyBtnHtml(def.key,owned,afford,def.price,'購入済み')+'</div>';
+      });
+      html+='<p class="shopNote">追加装備は購入するとすぐ車体に付く。重い装備は少し遅くなる。</p>';
+    }else if(shopTab==='support'){
+      SUPPORT_DEFS.forEach(function(def){
+        var owned=!!G.shop[def.shopKey];
+        var afford=!owned&&G.credits>=def.price;
+        var equipped=G.equipSupport===def.key;
+        html+='<div class="shopRow"><div class="shopInfo">'+
+          '<div class="shopName">'+def.name+
+          (equipped?'（装備中）':(owned?'（解放済み）':''))+'</div>'+
+          '<div class="shopEffect">'+def.effect+'</div>'+
+          '<div class="shopNext">'+def.note+'・誤爆なし'+
+          (!owned&&!afford?'　あと '+fmt(def.price-G.credits)+' Cr':'')+
+          '</div></div>'+
+          (owned&&!equipped?
+            '<button type="button" class="shopBuy" data-buy="equip-'+def.key+
+            '">装備する</button>':
+            buyBtnHtml(def.key,owned,afford,def.price,'装備中'))+'</div>';
+      });
+      html+='<p class="shopNote">装備は1種だけ。作戦マップでも切り替えられる。回数は出撃ごとに回復、追加費用なし。</p>';
+    }else{ // paint
+      html+='<div class="paintGrid">';
+      PAINTS.forEach(function(pt,i){
+        var on=(G.shop.paint|0)===i;
+        html+='<button type="button" class="paintBtn'+(on?' on':'')+
+          '" data-paint="'+i+'"><span class="paintSwatch" style="background:'+
+          pt.swatch+'"></span><span><span class="paintName">'+pt.name+
+          '</span><small>'+(on?'使用中':'無料で変更')+'</small></span></button>';
+      });
+      html+='</div><p class="shopNote">塗装は無料で何度でも変更できる。車体にすぐ反映される。</p>';
+    }
     $('shopItems').innerHTML=html;
   }
   function buyUpgrade(key){
     initAudio();
-    if(key==='missile'){
+    if(key.indexOf('equip-')===0){ // equip an owned support type
+      var sdef=supportDef(key.slice(6));
+      if(sdef&&G.shop[sdef.shopKey]){
+        G.equipSupport=sdef.key; syncSupportRow(); SFX.lock();
+        sysMsg(sdef.name+'を装備した');
+        renderShop(); saveGame();
+      }
+      return;
+    }
+    var sbuy=supportDef(key);
+    if(sbuy){ // unlock a support request (auto-equips)
+      if(G.shop[sbuy.shopKey]||G.credits<sbuy.price){
+        SFX.denied(); renderShop(); return;
+      }
+      G.credits-=sbuy.price;
+      G.shop[sbuy.shopKey]=true; G.equipSupport=sbuy.key;
+      syncSupportRow(); SFX.captureDone();
+      sysMsg(sbuy.name+'を解放して装備した（-'+fmt(sbuy.price)+' Cr）');
+    }else if(key==='missile'){
       if(G.shop.missile||G.credits<MISSILE_PRICE){SFX.denied();renderShop();return;}
       G.credits-=MISSILE_PRICE;
       G.shop.missile=true; G.equipMissile=true;
@@ -5117,19 +5806,37 @@
       SFX.captureDone();
       sysMsg('対戦車ミサイルを購入した（-'+fmt(MISSILE_PRICE)+' Cr）');
     }else{
-      var def=null;
-      SHOP_DEFS.forEach(function(d){if(d.key===key)def=d;});
-      if(!def)return;
-      var lv=G.shop[key];
-      if(lv>=3||G.credits<def.prices[lv]){SFX.denied();renderShop();return;}
-      G.credits-=def.prices[lv];
-      G.shop[key]=lv+1;
-      applyUpgrades();
-      SFX.captureDone();
-      sysMsg(def.name+'を Lv'+(lv+1)+' に強化した（-'+fmt(def.prices[lv])+' Cr）');
+      var extra=null;
+      EXTRA_DEFS.forEach(function(d){if(d.key===key)extra=d;});
+      if(extra){
+        if(G.shop[key]||G.credits<extra.price){
+          SFX.denied(); renderShop(); return;
+        }
+        G.credits-=extra.price; G.shop[key]=true;
+        applyUpgrades(); SFX.captureDone();
+        sysMsg(extra.name+'を購入した（-'+fmt(extra.price)+' Cr）');
+      }else{
+        var def=null;
+        SHOP_DEFS.forEach(function(d){if(d.key===key)def=d;});
+        if(!def)return;
+        var lv=G.shop[key];
+        if(lv>=5||G.credits<def.prices[lv]){SFX.denied();renderShop();return;}
+        G.credits-=def.prices[lv];
+        G.shop[key]=lv+1;
+        applyUpgrades();
+        SFX.captureDone();
+        sysMsg(def.name+'を Lv'+(lv+1)+' に強化した（-'+fmt(def.prices[lv])+' Cr）');
+      }
     }
     updateCredits(); updateHangar(); renderShop(); updateResultMaint();
     saveGame(); // v1-11a: purchase is a save milestone
+  }
+  function setPaint(i){
+    initAudio();
+    G.shop.paint=clamp(i|0,0,3);
+    applyUpgrades(); SFX.lock();
+    sysMsg('塗装を「'+PAINTS[G.shop.paint].name+'」に変更した');
+    renderShop(); saveGame();
   }
   function openShop(from){
     guardClicks();
@@ -5156,6 +5863,8 @@
   (function(){
     var last=0,suppress=false;
     function pick(e){
+      var pb=e.target.closest?e.target.closest('[data-paint]'):null;
+      if(pb){setPaint(parseInt(pb.getAttribute('data-paint'),10));return;}
       var b=e.target.closest?e.target.closest('[data-buy]'):null;
       if(b&&!b.disabled)buyUpgrade(b.getAttribute('data-buy'));
     }
@@ -5167,6 +5876,17 @@
       suppress=false; pick(e);
     });
   })();
+  document.querySelectorAll('[data-shop-tab]').forEach(function(b){
+    b.addEventListener('pointerdown',function(e){
+      e.preventDefault(); initAudio();
+      shopTab=b.getAttribute('data-shop-tab'); SFX.lock(); renderShop();
+    });
+    b.addEventListener('click',function(){
+      if(shopTab!==b.getAttribute('data-shop-tab')){
+        shopTab=b.getAttribute('data-shop-tab'); renderShop();
+      }
+    });
+  });
   /* Tap binding for menu buttons: pointerdown fires reliably in the
      rotated frame (where a plain click can be swallowed), click covers
      keyboard activation; the timestamp stops the pair double-firing. */
@@ -5219,6 +5939,25 @@
     sysMsg(G.autoAim?'砲塔オートロック ON':'砲塔オートロック OFF（手動照準のみ）');
   });
   bindEquip('equipSmoke','equipSmoke','smokeG');
+  (function(){ // hangar support picker (tap owned type / tap again to unequip)
+    var last=0,suppress=false;
+    function pick(e){
+      var b=e.target.closest?e.target.closest('[data-support]'):null;
+      if(!b||b.disabled)return;
+      initAudio();
+      var key=b.getAttribute('data-support');
+      G.equipSupport=(G.equipSupport===key)?null:key;
+      syncSupportRow(); SFX.lock(); saveGame();
+      sysMsg(G.equipSupport?supportDef(key).name+'を装備した':'支援要請を外した');
+    }
+    $('equipSupport').addEventListener('pointerdown',function(e){
+      e.preventDefault(); last=Date.now(); suppress=true; pick(e);
+    });
+    $('equipSupport').addEventListener('click',function(e){
+      if(suppress&&Date.now()-last<3000){suppress=false;return;}
+      suppress=false; pick(e);
+    });
+  })();
   bindTap($('equipMissile'),function(){
     initAudio();
     if(!G.shop.missile){
@@ -5969,6 +6708,7 @@
   bindButton(el.smokeBtn,useSmoke);
   bindButton(el.missileBtn,useMissile);
   bindButton(el.fieldRepairBtn,useFieldRepair);
+  bindButton(el.supportBtn,useSupport);
   bindButton($('camResetBtn'),function(){
     resetCamYaw(); toast('視点リセット');
   });
@@ -6032,6 +6772,7 @@
       if(e.code==='KeyQ'&&!e.repeat)useSmoke();
       if(e.code==='KeyE'&&!e.repeat)useMissile();
       if(e.code==='KeyR'&&!e.repeat)useFieldRepair();
+      if(e.code==='KeyF'&&!e.repeat)useSupport();
     }else if(e.code==='Enter'||e.code==='Space'){
       if(G.state==='hangar'){ sortieAction(); }
       else if(G.state==='clear'||G.state==='fail')backToHangar();
@@ -6205,7 +6946,8 @@
       var align=Math.cos(angleDiff(player.heading,desired));
       var sp=13.5*G.speedMul*clamp(mag,0,1)*clamp(align*1.25,0,1);
       // v1-16a: collapsed-building rubble is passable but slow
-      for(var rbi=0;rbi<dynamics.length;rbi++){
+      // (v1-18a: a dozer blade ploughs through at full speed)
+      if(!G.shop.dozer)for(var rbi=0;rbi<dynamics.length;rbi++){
         var rbo=dynamics[rbi];
         if(rbo.rubble&&dist2D(player.x,player.z,rbo.x,rbo.z)<rbo.r){
           sp*=.55;
@@ -6218,6 +6960,26 @@
       player.x+=Math.sin(player.heading)*sp*dt;
       player.z+=Math.cos(player.heading)*sp*dt;
       player.speed=sp;
+      /* v1-18a dozer: light props (crates / barricades) in front of
+         the blade are shoved aside instead of stopping the hull.
+         Fuel tanks, containers and buildings still block. */
+      if(G.shop.dozer&&sp>1){
+        var hx=Math.sin(player.heading),hz=Math.cos(player.heading);
+        dynamics.forEach(function(o){
+          if(!o.alive||(o.kind!=='crate'&&o.kind!=='barricade'))return;
+          if(o.theme&&o.theme!==currentTheme)return;
+          var dx=o.x-player.x,dz=o.z-player.z;
+          var d=Math.sqrt(dx*dx+dz*dz), rr=o.r+2.5;
+          if(d<rr&&d>.01&&(dx*hx+dz*hz)/d>.25){
+            var push=Math.min(rr-d+.4,sp*dt*1.15);
+            o.x=clamp(o.x+dx/d*push,-BOUND+2,BOUND-2);
+            o.z=clamp(o.z+dz/d*push,-BOUND+2,BOUND-2);
+            if(o.mesh){o.mesh.position.x=o.x;o.mesh.position.z=o.z;}
+            if(o.foot)o.foot.position.set(o.x,.055,o.z);
+            if(o.objFoot)o.objFoot.position.set(o.x,.075,o.z);
+          }
+        });
+      }
       collideObstacles(player,2.5);
       dustTrail(player,dt);
     }else player.speed=0;
@@ -6411,7 +7173,7 @@
       var targets=allTargetsFor(s.team);
       for(var j=0;j<targets.length&&!dead;j++){
         if(shellHitsUnit(s,targets[j])){
-          damageUnit(targets[j],s.damage,s.team);
+          damageUnit(targets[j],s.damage,s.team,s.source);
           burst(pos.x,pos.y,pos.z,10,0xffc060,7,1.5,.5,4);
           dead=true;
         }
@@ -6434,7 +7196,7 @@
           var hitH=o.h+(isDest&&o.kind!=='building'?.4:0);
           if(pos.y<hitH&&dist2D(pos.x,pos.z,o.x,o.z)<hitR){
             if(o.kind==='truck'&&o.unit&&o.unit.alive&&(s.team==='player'||s.team==='ally')){
-              damageUnit(o.unit,s.damage,s.team);
+              damageUnit(o.unit,s.damage,s.team,s.source);
               burst(pos.x,pos.y,pos.z,10,0xffc060,7,1.5,.5,4);
             }else if(isDest){
               if(s.team!=='enemy')damageProp(o,s.damage,s.team);
@@ -6482,8 +7244,8 @@
           {color:0xffa050,size:.8,life:.28,grow:1,opacity:.8,drag:2});
       }
       if(dist<3){
-        damageUnit(t,78,'player');
-        explodeAt(tp.x,tp.y,tp.z,5.5,26,'player');
+        damageUnit(t,78,'player','missile');
+        explodeAt(tp.x,tp.y,tp.z,5.5,26,'player','missile');
         scene.remove(ms.m); missiles.splice(i,1);
       }
     }
@@ -6621,7 +7383,7 @@
       G.trucksDown=down;
       if(down<3){
         G.objectivePct=down/3;
-        el.objectiveSub.textContent='補給トラック破壊 '+down+'/3　残り '+fmtTime(G.timeLeft);
+        el.objectiveSub.textContent='補給トラック破壊 '+down+'/3（残り '+(3-down)+'台・赤い◆）　'+fmtTime(G.timeLeft);
       }else{
         G.objectivePct=1;
         el.objectiveSub.textContent='全車破壊。南の離脱地点へ入れ　残り '+fmtTime(G.timeLeft);
@@ -6649,7 +7411,7 @@
       if(downD<G.depotTotal){
         G.objectivePct=G.depotTotal?downD/G.depotTotal:1;
         el.objectiveSub.textContent='弾薬庫破壊 '+downD+'/'+G.depotTotal+
-          '（足元の橙の輪）　残り '+fmtTime(G.timeLeft);
+          '（残り '+(G.depotTotal-downD)+'個・赤い◆）　'+fmtTime(G.timeLeft);
       }else{
         G.objectivePct=1;
         el.objectiveSub.textContent='弾薬庫壊滅。南の離脱地点へ入れ　残り '+fmtTime(G.timeLeft);
@@ -6737,10 +7499,10 @@
   var propMarkPool=[];
   (function(){
     var wrap=$('propMarkers');
-    for(var i=0;i<24;i++){
+    for(var i=0;i<36;i++){
       var d=document.createElement('div');
       d.className='propMark';
-      d.innerHTML='<span class="warn"></span><span class="diamond"></span><span class="propHp"><i></i></span>';
+      d.innerHTML='<span class="objLabel">目標</span><span class="warn"></span><span class="diamond"></span><span class="propHp"><i></i></span>';
       wrap.appendChild(d);
       propMarkPool.push(d);
     }
@@ -6754,12 +7516,31 @@
     elm.style.top=((-_proj.y*.5+.5)*viewH)+'px';
     return true;
   }
+  /* v1-18a: objective markers never leave the frame — when the target
+     is off screen (or behind the camera) the red diamond clamps to
+     the frame edge in the target's direction, so it always points
+     the way. In-frame targets sit exactly on the target. */
+  function placeObjectiveMarker(elm,x,y,z){
+    _proj.set(x,y,z).project(camera);
+    var sx=_proj.x,sy=_proj.y;
+    if(_proj.z>1){sx=-sx;sy=-sy;} // behind: mirror to the right edge
+    var px=(sx*.5+.5)*viewW, py=(-sy*.5+.5)*viewH;
+    px=clamp(px,30,viewW-30); py=clamp(py,96,viewH-96); // clear of corner buttons / minimap
+    elm.style.opacity='';
+    elm.style.left=px+'px'; elm.style.top=py+'px';
+    return true;
+  }
+  function isObjectiveProp(o){
+    return G.missionType==='depot'&&o.depotTarget&&o.alive;
+  }
   function updateMarkers(){
     if(G.state!=='playing'){
       el.repairMark.classList.remove('on');
       el.crosshair.classList.remove('on');el.lockMark.classList.remove('on');
       aimGuide.visible=false;aimMarker.visible=false;G.aimOnTarget=false;
-      propMarkPool.forEach(function(m){m.classList.remove('on');});
+      propMarkPool.forEach(function(m){m.classList.remove('on','objective');});
+      dynamics.forEach(function(o){if(o.objFoot)o.objFoot.visible=false;});
+      trucks.forEach(function(t){if(t.objFoot)t.objFoot.visible=false;});
       return;
     }
     // v1-15a destructible markers: quiet by default. The floating
@@ -6769,9 +7550,47 @@
     // triangle. Everything else is just the pale-orange foot ring.
     var hit=aimLineTarget();
     var mi=0;
+    var objPulse=1+.16*Math.sin(G.time*5.2);
+    /* v1-18a objective targets first (they always get a marker):
+       depot fuel/ammo props and raid supply trucks, red diamond +
+       label + pulsing red foot ring, at any distance. */
+    function objectiveMark(x,y,z,kind,hp,maxHp){
+      if(mi>=propMarkPool.length)return;
+      var m=propMarkPool[mi++];
+      placeObjectiveMarker(m,x,y,z);
+      m.classList.add('on','objective');
+      m.classList.remove('priority','warnOnly','hitOnly');
+      m.dataset.kind=kind; m.dataset.mode='objective';
+      m.querySelector('.propHp i').style.width=
+        clamp(hp/(maxHp||hp)*100,0,100)+'%';
+    }
+    dynamics.forEach(function(o){
+      var obj=isObjectiveProp(o);
+      if(o.objFoot){
+        o.objFoot.visible=obj;
+        if(obj){
+          var sc=o.r*1.22*objPulse;
+          o.objFoot.scale.set(sc,1,sc);
+          o.objFoot.position.set(o.x,.075,o.z);
+        }
+      }
+      if(obj)objectiveMark(o.x,o.h+1.4,o.z,o.kind,o.hp,o.maxHp);
+    });
+    trucks.forEach(function(t){
+      var obj=G.missionType==='raid'&&t.alive;
+      if(t.objFoot){
+        t.objFoot.visible=obj;
+        if(obj){
+          var sc=3.9*objPulse;
+          t.objFoot.scale.set(sc,1,sc);
+          t.objFoot.position.set(t.x,.075,t.z);
+        }
+      }
+      if(obj)objectiveMark(t.x,5.2,t.z,'truck',t.hp,t.maxHp);
+    });
     dynamics.forEach(function(o){
       if(mi>=propMarkPool.length)return;
-      if(!o.alive)return;
+      if(!o.alive||isObjectiveProp(o))return;
       var d=dist2D(player.x,player.z,o.x,o.z);
       if(d>82)return;
       var locked=o===G.priorityProp||o===G.autoTarget||o===G.lockTarget||
@@ -6781,7 +7600,7 @@
       if(!locked&&!recentlyHit&&!warn)return;
       var m=propMarkPool[mi++];
       if(placeMarker(m,o.x,o.h+1.1,o.z)){
-        m.classList.add('on');
+        m.classList.add('on'); m.classList.remove('objective');
         m.classList.toggle('priority',G.priorityProp===o);
         m.classList.toggle('warnOnly',!locked&&!recentlyHit);
         m.classList.toggle('hitOnly',!locked&&recentlyHit);
@@ -6793,13 +7612,14 @@
           String(Math.max(.45,1-(d-48)/14*.55)):'';
       }else m.classList.remove('on');
     });
-    for(;mi<propMarkPool.length;mi++)propMarkPool[mi].classList.remove('on');
+    for(;mi<propMarkPool.length;mi++)
+      propMarkPool[mi].classList.remove('on','objective');
     // field-repair progress above the hull
     if(G.fieldRepair>0&&player.alive){
       el.repairMark.classList.add('on');
       placeMarker(el.repairMark,player.x,4.8,player.z);
       el.repairMarkFill.style.width=
-        (clamp(1-G.fieldRepair/FIELD_REPAIR_TIME,0,1)*100)+'%';
+        (clamp(1-G.fieldRepair/(G.fieldRepairTotal||4),0,1)*100)+'%';
     }else el.repairMark.classList.remove('on');
     el.crosshair.classList.add('on');
     var ax=player.x+Math.sin(G.aimAngle)*G.aimDist;
@@ -6948,6 +7768,7 @@
         var shellSteps=Math.max(1,Math.ceil(dt/0.0083)); // v1-16a finer: no tunnelling through props
         for(var ssi=0;ssi<shellSteps;ssi++)updateShells(dt/shellSteps);
         updateMissiles(dt);
+        if(G.state==='playing')updateSupport(dt);
         updateCollapsing(dt);
       }else{
         // hangar idle: slow turret sway, drones circle far away
@@ -6976,6 +7797,7 @@
   applyUpgrades();
   syncEquipRows();
   syncMissileRow();
+  syncSupportRow();
   setAutoAim(G.autoAim);
   updateSoundButtons();
   resetMission('capture',NODES[0]);
@@ -7052,7 +7874,24 @@
     shop:function(){return {cannon:G.shop.cannon,armor:G.shop.armor,engine:G.shop.engine,
       missile:G.shop.missile,equipMissile:G.equipMissile,damage:G.cannonDamage,
       reload:G.reloadTime,maxHp:player.maxHp,speedMul:G.speedMul,turnMul:G.turnMul,
-      open:$('shop').classList.contains('on')};},
+      dozer:!!G.shop.dozer,cage:!!G.shop.cage,repairKit:!!G.shop.repairKit,
+      paint:G.shop.paint,equipSupport:G.equipSupport,
+      supportOwned:{artillery:!!G.shop.supportArtillery,
+        heli:!!G.shop.supportHeli,airstrike:!!G.shop.supportAirstrike},
+      tab:shopTab,open:$('shop').classList.contains('on')};},
+    setShopTab:function(t){shopTab=t;renderShop();},
+    setPaint:setPaint,
+    support:function(){return {equip:G.equipSupport,left:G.supportLeft,
+      cd:G.supportCd,active:G.supportFx?G.supportFx.kind:null,
+      fxT:G.supportFx?G.supportFx.t:null,
+      fxX:G.supportFx?G.supportFx.x:null,fxZ:G.supportFx?G.supportFx.z:null,
+      label:el.supportState.textContent,
+      btnClass:el.supportBtn.className};},
+    callSupport:useSupport,
+    setSupportCd:function(v){G.supportCd=v;updateSupportBtn();},
+    damagePlayer:function(d,src){damageUnit(player,d,'enemy',src);},
+    repairPlan:function(){var pl=fieldRepairPlan();
+      return {heal:pl.heal,cost:pl.cost,time:fieldRepairTime()};},
     buy:buyUpgrade,openShop:openShop,closeShop:closeShop,
     setSide:function(side){G.op.supportSide=(side==='right'?'right':'left');updateHangar();},
     side:function(){return G.op.supportSide;},
@@ -7062,7 +7901,10 @@
     barrage:function(){return barrageMarks.filter(function(b){return b.active;})
       .map(function(b){return {x:b.x,z:b.z,t:b.t,dur:b.dur};});},
     depot:function(){return {total:G.depotTotal,
-      down:dynamics.filter(function(o){return o.depotTarget&&!o.alive;}).length};},
+      down:dynamics.filter(function(o){return o.depotTarget&&!o.alive;}).length,
+      objRings:dynamics.filter(function(o){
+        return o.depotTarget&&o.objFoot&&o.objFoot.visible;}).length,
+      sub:el.objectiveSub.textContent};},
     killDepot:function(){dynamics.slice().forEach(function(o){
       if(o.depotTarget&&o.alive)damageProp(o,999,'player');});},
     theme:function(){return currentTheme;},
@@ -7080,6 +7922,8 @@
     setHp:function(v){player.hp=clamp(v,0,player.maxHp);updateHp();updateHangar();updateFieldRepairBtn();updateResultMaint();},
     setCredits:function(v){G.credits=Math.max(0,v);updateCredits();updateHangar();updateFieldRepairBtn();updateResultMaint();},
     teleport:function(x,z){player.x=x;player.z=z;},
+    setMove:function(x,z){G.moveVec.x=x;G.moveVec.z=z;
+      joy.id=(x||z)?'test':null;},
     killTrucks:function(){trucks.slice().forEach(function(t){if(t.alive)damageUnit(t,999,'player');});},
     auto:function(){return {on:G.autoAim,
       target:G.autoTarget?{name:G.autoTarget.name,kind:G.autoTarget.kind,
@@ -7095,7 +7939,9 @@
     propMarkerList:function(){return propMarkPool.filter(function(m){
       return m.classList.contains('on');}).map(function(m){
       return {kind:m.dataset.kind,mode:m.dataset.mode,
-        priority:m.classList.contains('priority')};});},
+        objective:m.classList.contains('objective'),
+        priority:m.classList.contains('priority'),
+        left:m.style.left,top:m.style.top};});},
     damagePropAt:function(x,z,dmg){
       var best=null,bd=1e9;
       dynamics.forEach(function(o){var d=dist2D(x,z,o.x,o.z);if(d<bd){bd=d;best=o;}});
