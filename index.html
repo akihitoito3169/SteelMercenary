@@ -1376,6 +1376,41 @@
   body.app-verylow:not(.app-portrait) #shopBackBtn{min-height:24px}
   body.app-verylow:not(.app-portrait) .shopName{font-size:12.5px}
   body.app-verylow:not(.app-portrait) .shopNext{font-size:9.5px}
+
+  /* ---------- v1-23a: season-2 contracts (seven cards) ----------
+     Landscape: 4 columns x 2 rows, briefing / node list yield so the
+     pick button always stays inside its card. Portrait: one column,
+     the list scrolls between the fixed head and the 2x2 buttons, so
+     no button is ever stranded off-screen. */
+  #contractList{grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-auto-rows:minmax(0,1fr);gap:8px}
+  .contractCard{padding:9px 11px;gap:3px}
+  .contractCard .cName{font-size:15px}
+  .contractCard .cStars{font-size:12.5px;letter-spacing:.1em}
+  .contractCard .cBrief{display:none}
+  .contractCard .cNodes{display:none}
+  .contractCard .cMeta{font-size:11px;line-height:1.45}
+  .contractCard .cStatus{font-size:11.5px;line-height:1.4}
+  .contractCard .cPick{min-height:36px;padding:6px 4px;font-size:13.5px}
+  .contractCard.season2{border-color:rgba(126,196,226,.65);
+    background:rgba(18,27,34,.84)}
+  @media (min-height:780px){
+    body:not(.app-short):not(.app-portrait) .contractCard .cBrief{display:block}
+    body:not(.app-short):not(.app-portrait) .contractCard .cNodes{display:inline}
+  }
+  body.app-portrait #contractList{grid-template-columns:1fr;
+    grid-auto-rows:min-content;overflow-y:auto;overscroll-behavior:contain;
+    padding-right:2px;-webkit-overflow-scrolling:touch}
+  body.app-portrait .contractCard{min-height:0}
+  body.app-short:not(.app-portrait) .contractCard{padding:7px 9px}
+  body.app-short:not(.app-portrait) .contractCard .cName{font-size:13.5px}
+  body.app-short:not(.app-portrait) .contractCard .cMeta{font-size:10.5px}
+  body.app-short:not(.app-portrait) .contractCard .cPick{min-height:34px}
+  body.app-verylow:not(.app-portrait) .contractCard .cHead{
+    flex-direction:row;align-items:baseline;gap:6px}
+  body.app-verylow:not(.app-portrait) .contractCard .cMeta{display:none}
+  body.app-verylow:not(.app-portrait) .contractCard .cName{font-size:12.5px}
+  body.app-verylow:not(.app-portrait) .contractCard .cPick{min-height:30px}
 </style>
 </head>
 <body>
@@ -1529,7 +1564,7 @@
       <div class="kicker">傭兵部隊</div>
       <h1 id="titleName">鋼鉄の傭兵</h1>
       <div id="titleEn">STEEL MERCENARY</div>
-      <p id="titleSub">仕事は<b>3つの契約</b>。渓谷、夜間、港湾を制圧し、<br>最後の要塞への道を切り開け。</p>
+      <p id="titleSub">仕事はまず<b>3つの契約</b>。渓谷、夜間、港湾を制圧し、要塞へ。<br>その先には砂漠・雪原・市街地の新契約が待つ。</p>
       <button id="titleStartBtn" class="bigBtn" type="button">タップして開始</button>
       <button id="titleNewBtn" type="button" hidden>新しくスタート</button>
       <p id="titleNote">開始するとオープニングムービーが音声付きで流れます（スキップ可）。</p>
@@ -1567,7 +1602,7 @@
 
   <div id="rotateHint" class="plate">横持ち推奨。縦のままなら右上の「横画面」ボタン</div>
   <div id="sysMsg"></div>
-  <div id="version">v1-22a</div>
+  <div id="version">v1-23a</div>
   <div id="errBox"><div class="inner">
     <h2>読み込みに失敗しました</h2>
     <p id="errMsg">3Dライブラリを読み込めませんでした。通信環境を確認して、ページを再読み込みしてください。</p>
@@ -1680,6 +1715,67 @@
       for(var i=0;i<700;i++){
         var x=Math.random()*w,y=Math.random()*h;
         g.beginPath(); g.moveTo(x,y); g.lineTo(x+rand(-3,3),y-rand(3,7)); g.stroke();
+      }
+    },14,14),
+    /* v1-23a season-2 grounds: tinting the brown valley texture could
+       never read as snow or asphalt, so each field gets its own */
+    groundDesert:makeTex(512,512,function(g,w,h){
+      g.fillStyle='#c9a468'; g.fillRect(0,0,w,h);
+      var cols=['#d4b078','#bc985c','#e0bc84','#b28c52'];
+      for(var i=0;i<240;i++){
+        g.fillStyle=cols[i%cols.length]; g.globalAlpha=rand(.12,.3);
+        var x=Math.random()*w,y=Math.random()*h,r=rand(16,76);
+        g.beginPath(); g.ellipse(x,y,r,r*rand(.3,.6),rand(-.4,.4),0,7); g.fill();
+      }
+      g.globalAlpha=1;
+      g.strokeStyle='rgba(150,116,66,0.35)'; g.lineWidth=2;
+      for(var j=0;j<90;j++){
+        var yy=Math.random()*h;
+        g.beginPath(); g.moveTo(0,yy);
+        for(var xx=0;xx<=w;xx+=32)g.lineTo(xx,yy+Math.sin(xx*.05+j)*4);
+        g.stroke();
+      }
+      for(var k=0;k<4200;k++){
+        g.fillStyle=Math.random()<.5?'rgba(120,90,50,0.25)':'rgba(240,220,170,0.3)';
+        g.fillRect(Math.random()*w,Math.random()*h,rand(1,3),rand(1,3));
+      }
+    },14,14),
+    groundSnow:makeTex(512,512,function(g,w,h){
+      g.fillStyle='#dde6ee'; g.fillRect(0,0,w,h);
+      var cols=['#eaf1f7','#cfdce8','#f2f6fa','#c2d2e2'];
+      for(var i=0;i<260;i++){
+        g.fillStyle=cols[i%cols.length]; g.globalAlpha=rand(.14,.34);
+        var x=Math.random()*w,y=Math.random()*h,r=rand(16,80);
+        g.beginPath(); g.ellipse(x,y,r,r*rand(.35,.7),Math.random()*3,0,7); g.fill();
+      }
+      g.globalAlpha=1;
+      for(var k=0;k<5200;k++){
+        g.fillStyle=Math.random()<.5?'rgba(150,175,200,0.28)':'rgba(255,255,255,0.55)';
+        g.fillRect(Math.random()*w,Math.random()*h,rand(1,3),rand(1,3));
+      }
+      g.strokeStyle='rgba(160,185,210,0.4)'; g.lineWidth=1;
+      for(var j=0;j<260;j++){
+        var x2=Math.random()*w,y2=Math.random()*h;
+        g.beginPath(); g.moveTo(x2,y2); g.lineTo(x2+rand(-9,9),y2-rand(2,6)); g.stroke();
+      }
+    },14,14),
+    groundCity:makeTex(512,512,function(g,w,h){
+      g.fillStyle='#5a5d60'; g.fillRect(0,0,w,h);
+      var cols=['#63666a','#515457','#6b6e72','#4a4d50'];
+      for(var i=0;i<220;i++){
+        g.fillStyle=cols[i%cols.length]; g.globalAlpha=rand(.12,.3);
+        var x=Math.random()*w,y=Math.random()*h,r=rand(14,64);
+        g.beginPath(); g.ellipse(x,y,r,r*rand(.4,.8),Math.random()*3,0,7); g.fill();
+      }
+      g.globalAlpha=1;
+      for(var k=0;k<6000;k++){
+        g.fillStyle=Math.random()<.5?'rgba(28,30,32,0.3)':'rgba(200,205,210,0.16)';
+        g.fillRect(Math.random()*w,Math.random()*h,rand(1,3),rand(1,3));
+      }
+      g.strokeStyle='rgba(36,38,40,0.65)'; g.lineWidth=3;
+      for(var gx=0;gx<=w;gx+=128){
+        g.beginPath(); g.moveTo(gx,0); g.lineTo(gx,h); g.stroke();
+        g.beginPath(); g.moveTo(0,gx); g.lineTo(w,gx); g.stroke();
       }
     },14,14),
     road:makeTex(256,256,function(g,w,h){
@@ -1961,7 +2057,7 @@
      driving through it slows the player. Materials are cloned per
      building so damage darkening stays local; the wall clone is
      kept on the obstacle so applyTheme can still swap day/night. */
-  function building(x,z,w,d,h,ry){
+  function building(x,z,w,d,h,ry,theme){
     var g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry||0; scene.add(g);
     var wallMat=MAT.building.clone();
     var main=box(w,h,d,wallMat,0,h/2,0,0,g);
@@ -2015,6 +2111,7 @@
     g.traverse(function(m){ if(m.isMesh)m.userData.keepMat=true; });
     var r=Math.max(w,d)*.62;
     var o=addObstacle(x,z,r,h+2,'building',g);
+    if(theme)o.theme=theme;
     var hq=(z<=-80);
     o.isProp=true; o.name=hq?'司令部':'建物';
     o.maxHp=o.hp=hq?520:Math.round(190+(w+d)*6+h*7);
@@ -2242,6 +2339,248 @@
       var b=box(2.6,4.4,.12,MAT.rust,x+(x<0?1.4:-1.4),8.2,-66,0,fortressGroup);
       b.castShadow=false;
     });
+  })();
+
+  /* ---- v1-23a season-2 sets: desert / snow / city ----
+     Theme-tagged like the port / fortress sets: obstacles only
+     collide and show in their own operation, destructibles join
+     dynamics (foot rings, depot markers, collapse) as usual.
+     The base field stays, re-tinted per theme in applyTheme. */
+  var desertGroup=new THREE.Group(); desertGroup.visible=false; scene.add(desertGroup);
+  var snowGroup=new THREE.Group(); snowGroup.visible=false; scene.add(snowGroup);
+  var cityGroup=new THREE.Group(); cityGroup.visible=false; scene.add(cityGroup);
+  var ICE_LAKE={x:0,z:-14,r:17}; // snow: the frozen lake, extra slippery
+  function themeFoot(group,o){
+    var disc=new THREE.Mesh(new THREE.CircleGeometry(o.r,28),
+      new THREE.MeshBasicMaterial({color:0x2e2a20,transparent:true,opacity:.26,depthWrite:false,side:THREE.DoubleSide}));
+    disc.rotation.x=-Math.PI/2; disc.position.set(o.x,.055,o.z); disc.renderOrder=2;
+    group.add(disc);
+    var ring=new THREE.Mesh(new THREE.RingGeometry(o.r*.93,o.r,28),
+      new THREE.MeshBasicMaterial({color:0x9a5038,transparent:true,opacity:.45,depthWrite:false,side:THREE.DoubleSide}));
+    ring.rotation.x=-Math.PI/2; ring.position.set(o.x,.055,o.z); ring.renderOrder=2;
+    group.add(ring);
+  }
+  function themeProp(o,theme,name,depot){
+    o.theme=theme; o.isProp=true; o.maxHp=o.hp; o.name=name;
+    o.depotTarget=!!depot;
+    o.baseRotY=o.mesh?o.mesh.rotation.y:0;
+    o.baseY=o.mesh?o.mesh.position.y:0;
+    if(o.mesh)o.mesh.traverse(function(m){
+      if(m.isMesh){ m.material=m.material.clone();
+        m.userData.baseColor=m.material.color.getHex(); }
+    });
+    dynamics.push(o);
+    return o;
+  }
+  function themedFuel(x,z,theme,group,depot){
+    var g=new THREE.Group(); g.position.set(x,0,z); group.add(g);
+    cyl(1.7,1.7,4.6,MAT.rust,0,2.3,0,18,g);
+    cyl(1.85,1.85,.35,MAT.darkMetal,0,.18,0,18,g);
+    cyl(.5,.5,.5,MAT.darkMetal,0,4.85,0,10,g);
+    var o=addObstacle(x,z,1.95,4.8,'fuel',g); o.hp=25;
+    return themeProp(o,theme,'燃料タンク',depot);
+  }
+  function themedCrate(x,z,ry,theme,group,depot){
+    var m=box(2,2,2,MAT.crate,x,1,z,ry||0,group);
+    var o=addObstacle(x,z,1.55,2,'crate',m); o.hp=30;
+    return themeProp(o,theme,'木箱',depot);
+  }
+  /* desert: dunes, mesas, oasis, oil derricks, cacti */
+  (function buildDesert(){
+    var sandMat=mat(null,1,0,0xc9a468), sandMat2=mat(null,1,0,0xb8935a),
+        stoneMat=mat(null,1,0,0xa87f52), stoneMat2=mat(null,1,0,0x96703f);
+    [[-64,-8,20,4.5],[66,-36,22,5],[-60,60,19,4],[62,46,20,4.6],
+     [-34,-78,17,3.6],[38,74,18,3.8],[-72,30,16,3.4],[72,8,15,3.2]
+    ].forEach(function(d,i){
+      var dune=new THREE.Mesh(new THREE.ConeGeometry(d[2],d[3],7),
+        i%2?sandMat2:sandMat);
+      dune.position.set(d[0],d[3]/2-.6,d[1]);
+      dune.scale.z=.68; dune.rotation.y=i*1.1;
+      dune.receiveShadow=true; desertGroup.add(dune);
+    });
+    function mesa(x,z,r,h){
+      cyl(r*.78,r,h,stoneMat,x,h/2,z,8,desertGroup);
+      cyl(r*.86,r*.86,.9,stoneMat2,x,h+.4,z,8,desertGroup);
+      box(r*.7,1.6,r*.5,stoneMat2,x+r*.3,h+1.4,z,.4,desertGroup);
+      var o=addObstacle(x,z,r*.98,h+1,'solid'); o.theme='desert';
+      themeFoot(desertGroup,o);
+    }
+    mesa(-54,-60,6,9); mesa(56,-58,6.5,10); mesa(-66,-28,5,7.5);
+    mesa(68,30,5.5,8); mesa(-62,48,4.6,6.5);
+    [[-36,8,2.6],[34,-8,2.3],[-22,52,2],[40,58,2.8],[58,-18,2.2]
+    ].forEach(function(r){
+      var m=new THREE.Mesh(new THREE.DodecahedronGeometry(r[2],0),stoneMat);
+      m.position.set(r[0],r[2]*.45,r[1]);
+      m.rotation.set(r[0],r[1],1); m.scale.y=.72;
+      m.castShadow=true; m.receiveShadow=true; desertGroup.add(m);
+      var o=addObstacle(r[0],r[1],r[2]*.95,r[2]*1.25,'solid',m);
+      o.theme='desert'; themeFoot(desertGroup,o);
+    });
+    // oasis: grass ring, water, palms
+    var grass=new THREE.Mesh(new THREE.CircleGeometry(12.5,36),
+      mat(null,1,0,0x6a7a3c));
+    grass.rotation.x=-Math.PI/2; grass.position.set(-40,.045,34);
+    grass.receiveShadow=true; desertGroup.add(grass);
+    var pond=new THREE.Mesh(new THREE.CircleGeometry(10.5,36),
+      new THREE.MeshStandardMaterial({color:0x2e7a9c,roughness:.18,metalness:.3}));
+    pond.rotation.x=-Math.PI/2; pond.position.set(-40,.07,34);
+    desertGroup.add(pond);
+    var palmLeaf=mat(null,.95,0,0x4a6a34);
+    [[-50,27],[-31,26],[-51,42],[-30,43],[-40,22]].forEach(function(pp,i){
+      var g=new THREE.Group(); g.position.set(pp[0],0,pp[1]);
+      g.rotation.z=(i%2?.14:-.12); desertGroup.add(g);
+      cyl(.24,.38,6.4,MAT.trunk,0,3.2,0,7,g);
+      for(var f=0;f<6;f++){
+        var frond=box(4.6,.14,1,palmLeaf,0,6.6,0,f*Math.PI/3,g);
+        frond.position.x=Math.cos(f*Math.PI/3)*1.9;
+        frond.position.z=-Math.sin(f*Math.PI/3)*1.9;
+        frond.rotation.z=-.38;
+      }
+      var o=addObstacle(pp[0],pp[1],.8,7,'tree',g); o.theme='desert';
+    });
+    function derrick(x,z){
+      var g=new THREE.Group(); g.position.set(x,0,z); desertGroup.add(g);
+      [[-2.6,-2.6],[2.6,-2.6],[-2.6,2.6],[2.6,2.6]].forEach(function(l){
+        var leg=box(.42,13,.42,MAT.darkMetal,l[0]*.72,6.5,l[1]*.72,0,g);
+        leg.rotation.z=l[0]>0?.16:-.16; leg.rotation.x=l[1]>0?-.16:.16;
+      });
+      box(3.4,1,3.4,MAT.rust,0,13.2,0,.3,g);
+      box(.16,9,.16,MAT.darkMetal,0,8.4,0,0,g);
+      box(4.6,1.4,2.2,MAT.rust,3.8,1,0,.2,g);
+      var o=addObstacle(x,z,3.6,13.6,'solid',g); o.theme='desert';
+      themeFoot(desertGroup,o);
+    }
+    derrick(-25,-66); derrick(27,-71);
+    var cactusMat=mat(null,.95,0,0x4c6a3a);
+    [[-16,38],[20,30],[-44,-14],[46,-34],[-58,14],[24,66]].forEach(function(c){
+      var g=new THREE.Group(); g.position.set(c[0],0,c[1]); desertGroup.add(g);
+      cyl(.55,.65,3.6,cactusMat,0,1.8,0,8,g);
+      box(.5,.5,1.5,cactusMat,.95,2.5,0,0,g);
+      cyl(.4,.45,1.7,cactusMat,.95,3.2,.65,8,g);
+      box(.5,.5,1.3,cactusMat,-.95,2.1,0,0,g);
+      cyl(.38,.42,1.4,cactusMat,-.95,2.7,-.55,8,g);
+      var o=addObstacle(c[0],c[1],1,4,'tree',g); o.theme='desert';
+    });
+    // oilfield depot targets (node 2) + dressing props
+    themedFuel(-18,-68,'desert',desertGroup,true);
+    themedFuel(18,-72,'desert',desertGroup,true);
+    themedFuel(-34,-38,'desert',desertGroup,true);
+    themedCrate(30,20,.4,'desert',desertGroup,false);
+    themedCrate(-28,-16,-.3,'desert',desertGroup,false);
+  })();
+  /* snow: frozen lake, snow pines, ice blocks, banks, bunkers */
+  (function buildSnow(){
+    var snowMat=mat(null,1,0,0xe8eef4), pineMat=mat(null,.95,0,0x2e4a3e),
+        pineMat2=mat(null,.95,0,0x38584a);
+    var lake=new THREE.Mesh(new THREE.CircleGeometry(ICE_LAKE.r,44),
+      new THREE.MeshStandardMaterial({color:0xa8cce0,roughness:.16,metalness:.28}));
+    lake.rotation.x=-Math.PI/2; lake.position.set(ICE_LAKE.x,.06,ICE_LAKE.z);
+    lake.receiveShadow=true; snowGroup.add(lake);
+    var lakeEdge=new THREE.Mesh(new THREE.RingGeometry(ICE_LAKE.r,ICE_LAKE.r+1.6,44),
+      snowMat);
+    lakeEdge.rotation.x=-Math.PI/2; lakeEdge.position.set(ICE_LAKE.x,.05,ICE_LAKE.z);
+    snowGroup.add(lakeEdge);
+    var crackMat=new THREE.MeshBasicMaterial({color:0xeaf4fa,transparent:true,opacity:.75});
+    [[-6,-8,9,.5],[4,-18,11,-.4],[-2,-22,7,1.1],[7,-6,6,.9],[-9,-16,8,-1]
+    ].forEach(function(c){
+      var cr=new THREE.Mesh(new THREE.PlaneGeometry(c[2],.22),crackMat);
+      cr.rotation.x=-Math.PI/2; cr.rotation.z=c[3];
+      cr.position.set(c[0],.085,c[1]); snowGroup.add(cr);
+    });
+    function snowPine(x,z,sc){
+      var g=new THREE.Group(); g.position.set(x,0,z); snowGroup.add(g);
+      cyl(.22*sc,.34*sc,2.2*sc,MAT.trunk,0,1.1*sc,0,7,g);
+      [[2,4.8,4.4],[1.55,4,6.2],[1.05,3.2,7.8]].forEach(function(t,i){
+        var cone=new THREE.Mesh(new THREE.ConeGeometry(t[0]*sc,t[1]*sc,8),
+          i%2?pineMat2:pineMat);
+        cone.position.y=t[2]*sc; cone.castShadow=true; g.add(cone);
+        var cap=new THREE.Mesh(new THREE.ConeGeometry(t[0]*.62*sc,t[1]*.5*sc,8),
+          snowMat);
+        cap.position.y=(t[2]+t[1]*.3)*sc; g.add(cap);
+      });
+      var o=addObstacle(x,z,.8*sc,9*sc,'tree',g); o.theme='snow';
+    }
+    [[-58,-64,1.2],[58,-66,1.15],[-66,44,1.1],[64,58,1.2],[-24,58,1],
+     [28,64,1.05],[-64,-38,1],[66,-20,1.1],[44,40,.95],[-46,64,1.1]
+    ].forEach(function(t){snowPine(t[0],t[1],t[2]);});
+    var iceMat=new THREE.MeshStandardMaterial({color:0xbfe0f2,roughness:.22,
+      metalness:.15,transparent:true,opacity:.82});
+    [[-20,-4,3.2,.4],[23,-38,3.8,-.3],[-45,-30,3,.8],[47,4,3.4,.2],
+     [-30,30,2.8,-.5],[36,26,3,.6]].forEach(function(b){
+      var m=box(b[2],b[2]*.85,b[2]*.8,iceMat,b[0],b[2]*.4,b[1],b[3],snowGroup);
+      m.rotation.z=.1;
+      var o=addObstacle(b[0],b[1],b[2]*.72,b[2],'solid',m); o.theme='snow';
+      themeFoot(snowGroup,o);
+    });
+    for(var bz=-72;bz<=72;bz+=18){
+      [-9.5,9.5].forEach(function(bx){
+        if(Math.abs(bz-ICE_LAKE.z)<ICE_LAKE.r+3)return;
+        var bank=new THREE.Mesh(new THREE.SphereGeometry(rand(2.6,3.6),9,7),
+          snowMat);
+        bank.position.set(bx+rand(-.6,.6),.1,bz+rand(-2,2));
+        bank.scale.y=.34; bank.receiveShadow=true; snowGroup.add(bank);
+      });
+    }
+    [[-31,-71,.15],[33,-73,-.12]].forEach(function(b){
+      var g=new THREE.Group(); g.position.set(b[0],0,b[1]);
+      g.rotation.y=b[2]; snowGroup.add(g);
+      box(8,3.1,5.4,snowMat,0,1.55,0,0,g);
+      box(8.6,.7,6,snowMat,0,3.4,0,0,g);
+      box(4.8,.7,.4,MAT.darkMetal,0,2.1,2.75,0,g);
+      var o=addObstacle(b[0],b[1],4.3,3.9,'solid',g); o.theme='snow';
+      themeFoot(snowGroup,o);
+    });
+    themedCrate(-16,44,.3,'snow',snowGroup,false);
+    themedCrate(18,48,-.4,'snow',snowGroup,false);
+  })();
+  /* city: dense blocks, cross streets, streetlights, signs */
+  (function buildCity(){
+    [[-38,-66,13,11,13,.05],[38,-64,13,11,14,-.05],[-58,-44,12,10,11,.1],
+     [58,-40,12,10,12,-.08],[-35,-24,12,10,10,.04],[37,-20,12,10,11,-.04],
+     [-58,6,12,11,10,.06],[58,14,12,10,11,-.1],[-37,26,11,10,9,.08],
+     [39,34,12,10,10,-.06],[-58,44,12,10,9,.12],[58,52,12,10,10,-.05]
+    ].forEach(function(b){building(b[0],b[1],b[2],b[3],b[4],b[5],'city');});
+    var asphalt=mat(null,.98,0,0x3c3f42);
+    [-20,28].forEach(function(cz){
+      var st=new THREE.Mesh(new THREE.PlaneGeometry(172,11),asphalt);
+      st.rotation.x=-Math.PI/2; st.position.set(0,.035,cz);
+      st.receiveShadow=true; cityGroup.add(st);
+      for(var dx=-80;dx<=80;dx+=8){
+        if(Math.abs(dx)<8)continue;
+        var dash=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.42),
+          new THREE.MeshBasicMaterial({color:0xd8d4c2}));
+        dash.rotation.x=-Math.PI/2; dash.position.set(dx,.055,cz);
+        cityGroup.add(dash);
+      }
+    });
+    var lampMat=new THREE.MeshBasicMaterial({color:0xffe2a0});
+    [-66,-46,-26,-6,14,34,54].forEach(function(lz){
+      [-7.5,7.5].forEach(function(lx){
+        var g=new THREE.Group(); g.position.set(lx,0,lz); cityGroup.add(g);
+        cyl(.13,.17,6.4,MAT.darkMetal,0,3.2,0,7,g);
+        box(2.6,.16,.16,MAT.darkMetal,lx<0?1.25:-1.25,6.35,0,0,g);
+        box(.85,.2,.42,lampMat,lx<0?2.4:-2.4,6.25,0,0,g);
+        var o=addObstacle(lx,lz,.55,6.5,'solid',g); o.theme='city';
+      });
+    });
+    [[-10,-14,0xc94c2c],[10,22,0x2c6ac9],[-10,34,0xd8a812],[10,-32,0x3a8a4c]
+    ].forEach(function(sg){
+      var g=new THREE.Group(); g.position.set(sg[0],0,sg[1]); cityGroup.add(g);
+      cyl(.11,.14,4.6,MAT.darkMetal,0,2.3,0,7,g);
+      box(2.4,1.5,.14,mat(null,.7,.1,sg[2]),0,4,0,sg[0]<0?.3:-.3,g);
+      var o=addObstacle(sg[0],sg[1],.5,4.8,'solid',g); o.theme='city';
+    });
+    var coneMat=mat(null,.85,0,0xd85c28);
+    [[-4,20],[4,20],[-4,-28],[4,-28],[12,24],[-12,32]].forEach(function(c){
+      var cone=new THREE.Mesh(new THREE.ConeGeometry(.55,1.15,9),coneMat);
+      cone.position.set(c[0],.58,c[1]); cone.castShadow=true;
+      cityGroup.add(cone);
+    });
+    // depot targets (node 3) + dressing props
+    themedFuel(14,-64,'city',cityGroup,true);
+    themedCrate(-14,-62,.3,'city',cityGroup,true);
+    themedCrate(24,44,-.3,'city',cityGroup,false);
+    themedCrate(-26,52,.5,'city',cityGroup,false);
   })();
   // checkpoint dressing: gate posts + flag
   var CHECK={x:0,z:-52,r:14};
@@ -3049,14 +3388,18 @@
       if(id==='op-night')return 'opNight';
       if(id==='op-port')return 'opPort';
       if(id==='op-fortress')return 'opFortress';
+      if(id==='op-desert')return 'opFortress';
+      if(id==='op-snow')return 'opNight';
+      if(id==='op-city')return 'opPort';
       if(id==='clear')return 'clear';
       if(id==='ending')return 'ending';
       if(id==='gameover')return 'gameover';
       return 'defeat';
     }
     if(typeof G!=='undefined'&&G&&G.state==='playing'){
-      if(G.opId==='night')return 'battleNight';
+      if(G.opId==='night'||G.opId==='snow')return 'battleNight';
       if(G.opId==='fortress')return 'battleBoss';
+      if(G.opId==='city'&&G.missionType==='final')return 'battleBoss';
       return 'battle';
     }
     return 'menu';
@@ -3588,7 +3931,8 @@
     defenseGauge:100, defenseWave:0, trucksDown:0, retreatStartDist:1,
     enemyDmgMul:1, earnedKill:0, forcedAlly:null, lastResult:null,
     opId:'valley', ops:null, completedOps:{}, detectRange:66,
-    seenIntro:{valley:true}, justUnlocked:false,
+    seenIntro:{valley:true}, justUnlocked:false, justUnlockedSeason2:false,
+    sandstorm:false,
     shop:{cannon:0,armor:0,engine:0,loader:0,missile:false,dozer:false,cage:false,
         repairKit:false,paint:0,supportArtillery:false,supportHeli:false,
         supportAirstrike:false}, replayOps:{},
@@ -3727,10 +4071,85 @@
        objTitle:'目標：要塞重戦車を撃破し司令部を制圧せよ',
        brief:'主目標・要塞司令部を制圧せよ。大型重戦車「要塞重戦車」と護衛が守る。重戦車を撃破しなければ制圧は完了しない。',
        effect:'成功で全作戦制圧。エンディングへ。',
-       subWin:'要塞司令部制圧。全作戦制圧だ。'}
+       subWin:'要塞司令部制圧。新たな契約が待っている。'}
+     ]},
+    {id:'desert',name:'砂漠作戦',stars:5,theme:'desert',season2:true,
+     brief:['要塞の先の新契約。砂地と岩山、オアシスの戦場。',
+            '遮蔽は少なく視界は開ける。砂嵐の防衛戦に注意。'],
+     nodes:[
+      {name:'① 砂丘の検問所制圧',short:'砂丘の検問所制圧',type:'capture',reward:3000,allyWin:52,zone:'検問所',
+       objTitle:'目標：砂丘の検問所を制圧せよ',
+       brief:'北の検問所を制圧せよ。砂地は遮蔽が少なく、遠くから撃ち合う形になる。岩山の影を使え。',
+       effect:'制圧後は砂漠司令部へ早期突入も選べる。',
+       subWin:'砂丘の検問所は落ちた。砂漠の門は開いた。'},
+      {name:'② 油田襲撃',short:'油田襲撃',type:'depot',reward:3400,allyWin:47,zone:'離脱',
+       objTitle:'目標：油田の燃料タンク・弾薬箱を破壊し離脱せよ',
+       brief:'北の油田施設にある燃料タンクと弾薬箱（赤い◆「目標」マーカー）を全て破壊し、南へ離脱せよ。誘爆を狙え。',
+       effect:'成功すると司令部の敵耐久が2割下がる。',
+       subWin:'油田は炎上した。司令部の敵は弱る。'},
+      {name:'③ 陣地防衛・砂嵐',short:'陣地防衛・砂嵐',type:'defense',reward:3600,allyWin:42,zone:'陣地',
+       objTitle:'目標：砂嵐の中で味方陣地を守り抜け',
+       brief:'南の味方陣地を守れ。砂嵐で視界が落ち、敵の探知も遅れる。波状攻撃を圏内に入らせるな。',
+       effect:'成功すると司令部への増援が来なくなる。',
+       subWin:'砂嵐を耐え切った。司令部への増援は来ない。'},
+      {name:'④ 砂漠司令部制圧',short:'砂漠司令部制圧',type:'final',reward:6800,allyWin:37,zone:'司令部',
+       objTitle:'目標：砂漠司令部を制圧せよ',
+       brief:'主目標・砂漠司令部を制圧せよ。敵は強化され、遮蔽の少ない砂地で待ち構える。',
+       effect:'成功で砂漠作戦完了。契約金ボーナスが入る。',
+       subWin:'砂漠司令部制圧。砂の海は我々のものだ。'}
+     ]},
+    {id:'snow',name:'雪原作戦',stars:5,theme:'snow',season2:true,
+     brief:['雪と凍った湖、針葉樹の戦場。地面が滑る。',
+            '中央の湖の上は特に滑る。慣性に注意して進め。'],
+     nodes:[
+      {name:'① 雪原の前哨制圧',short:'雪原の前哨制圧',type:'capture',reward:3200,allyWin:50,zone:'前哨',
+       objTitle:'目標：雪原の前哨を制圧せよ',
+       brief:'北の前哨を制圧せよ。雪の地面は滑り、止まりにくい。早めに減速しろ。',
+       effect:'制圧後は雪原要塞へ早期突入も選べる。',
+       subWin:'前哨は落ちた。雪原への道は開いた。'},
+      {name:'② 補給列車護衛',short:'補給列車護衛',type:'escort',reward:3600,allyWin:45,zone:'到達',
+       objTitle:'目標：輸送トラックを北の到達地点まで護衛せよ',
+       brief:'味方輸送トラックが南から北へ進む。敵はトラックを狙う。雪で滑る車体を制御しながら護衛しろ。トラック大破で失敗。',
+       effect:'成功すると物資が届き、司令部の敵耐久が2割下がる。',
+       subWin:'輸送トラックは到達した。物資は届き、司令部の敵は弱る。'},
+      {name:'③ 側面支援・雪原',short:'側面支援・雪原',type:'support',reward:3800,allyWin:40,zone:'救援圏',
+       objTitle:'目標：選んだ翼の救援圏を制圧せよ',
+       brief:'左翼か右翼、どちらを救援するか出撃前に選べ。選んだ側は味方戦車03が残るが、選ばなかった側には敵増援が来て戦況が下がる。',
+       effect:'成功すると司令部への増援が来なくなる。',
+       subWin:'救援成功。翼は持ちこたえた。司令部への増援は来ない。'},
+      {name:'④ 雪原要塞制圧',short:'雪原要塞制圧',type:'final',reward:7000,allyWin:35,zone:'要塞',
+       objTitle:'目標：雪原要塞を制圧せよ',
+       brief:'主目標・雪原要塞を制圧せよ。滑る地面と強化された敵が相手だ。',
+       effect:'成功で雪原作戦完了。契約金ボーナスが入る。',
+       subWin:'雪原要塞制圧。白い大地は我々のものだ。'}
+     ]},
+    {id:'city',name:'市街地作戦',stars:6,theme:'city',season2:true,
+     brief:['建物が密集する街区。路地と交差点の戦い。',
+            '建物を崩して道と射線を作れ。最後は重戦車だ。'],
+     nodes:[
+      {name:'① 市街入口制圧',short:'市街入口制圧',type:'capture',reward:3600,allyWin:48,zone:'市街入口',
+       objTitle:'目標：市街入口を制圧せよ',
+       brief:'北の市街入口を制圧せよ。建物の影から撃たれる。崩壊で射線を開くのも手だ。',
+       effect:'制圧後は市庁舎へ早期突入も選べる（重戦車も強化される）。',
+       subWin:'市街入口は落ちた。街への道は開いた。'},
+      {name:'② 砲撃地帯突破・市街',short:'砲撃地帯突破・市街',type:'barrage',reward:4000,allyWin:43,zone:'到達',
+       objTitle:'目標：砲撃を避けて北の到達地点へ突破せよ',
+       brief:'定期的に着弾予告の赤い円が出て、数秒後に爆発する。路地と建物の間を縫って北の到達地点へ入れ。',
+       effect:'成功すると砲撃陣地が沈黙し、司令部への増援が来なくなる。',
+       subWin:'砲撃地帯を突破した。司令部への増援は来ない。'},
+      {name:'③ 弾薬庫襲撃・市街',short:'弾薬庫襲撃・市街',type:'depot',reward:4200,allyWin:38,zone:'離脱',
+       objTitle:'目標：弾薬庫の燃料タンク・弾薬箱を破壊し離脱せよ',
+       brief:'北の弾薬庫にある燃料タンクと弾薬箱（赤い◆「目標」マーカー）を全て破壊し、南へ離脱せよ。建物の影に隠れている物もある。',
+       effect:'成功すると司令部の敵耐久が2割下がる。',
+       subWin:'弾薬庫は炎上した。司令部の敵は弱る。'},
+      {name:'④ 市庁舎決戦',short:'市庁舎決戦',type:'final',reward:8000,allyWin:33,zone:'市庁舎',
+       objTitle:'目標：市街重戦車を撃破し市庁舎を制圧せよ',
+       brief:'主目標・市庁舎を制圧せよ。大型重戦車「市街重戦車」が再登場し、護衛と共に守る。重戦車を撃破しなければ制圧は完了しない。',
+       effect:'成功で市街地作戦完了。全契約制圧へ。',
+       subWin:'市庁舎制圧。街は我々のものだ。'}
      ]}
   ];
-  G.ops={valley:freshOp(),night:freshOp(),port:freshOp(),fortress:freshOp()};
+  G.ops={}; OPS.forEach(function(def){G.ops[def.id]=freshOp();});
   G.op=G.ops.valley;
   var NODES=OPS[0].nodes;
   function currentOpDef(){
@@ -3745,8 +4164,17 @@
     return ['valley','night','port'].filter(function(id){return G.completedOps[id];}).length;
   }
   function lastUnlocked(){ return clearedOpCount()>=3; }
+  /* v1-23a season 2: desert / snow / city unlock when the fortress
+     falls. An existing save with the fortress already cleared opens
+     them immediately (the clear mark is the only condition). */
+  function season2Unlocked(){ return !!G.completedOps.fortress; }
+  function opUnlocked(def){
+    if(def.season2)return season2Unlocked();
+    if(def.last)return lastUnlocked();
+    return true;
+  }
   function allOpsCleared(){
-    return lastUnlocked()&&!!G.completedOps.fortress;
+    return OPS.every(function(def){return !!G.completedOps[def.id];});
   }
   /* v1-6a replay farming: cleared operations can be repeated from the
      start; the clear mark / last-op unlock stay, objective rewards pay
@@ -3871,7 +4299,7 @@
       // current operation must exist and be unlocked
       var want=(typeof d.opId==='string')?d.opId:'valley', ok=false;
       OPS.forEach(function(def){
-        if(def.id===want&&(!def.last||lastUnlocked()))ok=true;
+        if(def.id===want&&opUnlocked(def))ok=true;
       });
       G.opId=ok?want:'valley';
       G.op=G.ops[G.opId];
@@ -3914,8 +4342,7 @@
             supportAirstrike:false};
     G.equipSmoke=true; G.equipMissile=false; G.equipSupport=null;
     G.supportLeft=2; G.supportCd=0; clearSupportFx();
-    G.ops={valley:freshOp(),night:freshOp(),port:freshOp(),
-           fortress:freshOp()};
+    G.ops={}; OPS.forEach(function(def){G.ops[def.id]=freshOp();});
     G.opId='valley'; G.op=G.ops.valley; NODES=OPS[0].nodes;
     G.completedOps={}; G.replayOps={}; G.seenIntro={valley:true};
     G.lastResult=null; G.earlyAssault=false; G.justUnlocked=false;
@@ -3934,6 +4361,7 @@
   function applyTheme(theme){
     currentTheme=theme;
     var night=(theme==='night'), port=(theme==='port'), fortress=(theme==='fortress');
+    var desert=(theme==='desert'), snow=(theme==='snow'), city=(theme==='city');
     if(night){
       scene.background.setHex(0x0c1320); scene.fog.color.setHex(0x0c1320);
       scene.fog.near=72; scene.fog.far=195;
@@ -3964,6 +4392,36 @@
       roadMat.color.setRGB(.82,.88,.9);
       MAT.building.map=TEX.building; MAT.building.emissiveIntensity=0;
       renderer.toneMappingExposure=1.1;
+    }else if(desert){
+      scene.background.setHex(0xdcc08c); scene.fog.color.setHex(0xdcc08c);
+      scene.fog.near=100; scene.fog.far=252;
+      sun.color.setHex(0xffe8bc); sun.intensity=2.7;
+      hemi.color.setHex(0xf0dcb4); hemi.groundColor.setHex(0x8a6c44); hemi.intensity=.95;
+      fill.color.setHex(0xe8d0a8); fill.intensity=.4;
+      groundMat.color.setRGB(1.06,1,.92);
+      roadMat.color.setRGB(1.08,.98,.82);
+      MAT.building.map=TEX.building; MAT.building.emissiveIntensity=0;
+      renderer.toneMappingExposure=1.14;
+    }else if(snow){
+      scene.background.setHex(0xd6dee6); scene.fog.color.setHex(0xd6dee6);
+      scene.fog.near=88; scene.fog.far=228;
+      sun.color.setHex(0xeaf2ff); sun.intensity=2.05;
+      hemi.color.setHex(0xe8f0f8); hemi.groundColor.setHex(0x9aa8b4); hemi.intensity=1;
+      fill.color.setHex(0xc8dcec); fill.intensity=.5;
+      groundMat.color.setRGB(1,1,1);
+      roadMat.color.setRGB(1.55,1.66,1.82);
+      MAT.building.map=TEX.building; MAT.building.emissiveIntensity=0;
+      renderer.toneMappingExposure=1.1;
+    }else if(city){
+      scene.background.setHex(0x9aa0a4); scene.fog.color.setHex(0x9aa0a4);
+      scene.fog.near=84; scene.fog.far=216;
+      sun.color.setHex(0xfff0dc); sun.intensity=2.3;
+      hemi.color.setHex(0xd8dde0); hemi.groundColor.setHex(0x4c4e4a); hemi.intensity=.9;
+      fill.color.setHex(0xc4ccd4); fill.intensity=.45;
+      groundMat.color.setRGB(1,1,1);
+      roadMat.color.setRGB(.88,.9,.94);
+      MAT.building.map=TEX.building; MAT.building.emissiveIntensity=0;
+      renderer.toneMappingExposure=1.1;
     }else{
       scene.background.setHex(0xb8b49a); scene.fog.color.setHex(0xb8b49a);
       scene.fog.near=95; scene.fog.far=240;
@@ -3976,6 +4434,9 @@
       renderer.toneMappingExposure=1.12;
     }
     MAT.building.needsUpdate=true;
+    groundMat.map=desert?TEX.groundDesert:(snow?TEX.groundSnow:
+      (city?TEX.groundCity:TEX.ground));
+    groundMat.needsUpdate=true;
     dynamics.forEach(function(o){ // v1-16a per-building wall clones
       if(o.wallMat){
         o.wallMat.map=MAT.building.map;
@@ -3985,8 +4446,19 @@
     });
     portGroup.visible=port;
     fortressGroup.visible=fortress;
+    desertGroup.visible=desert;
+    snowGroup.visible=snow;
+    cityGroup.visible=city;
     nightPools.forEach(function(m){m.visible=night;});
-    G.detectRange=night?46:66;
+    // shared scenery tints per field pattern (trees / hills / rocks)
+    var leafCols={desert:[0x8a7a3a,0x9a8a48],snow:[0x2e4a3e,0x38584a],
+      city:[0x44502e,0x50603a]};
+    var lc=leafCols[theme]||[0x3d4a2a,0x475434];
+    MAT.leaf.color.setHex(lc[0]); MAT.leaf2.color.setHex(lc[1]);
+    MAT.hill.color.setHex(desert?0xb08c58:(snow?0xdfe6ea:(city?0x6a6e66:0x655c42)));
+    MAT.rock.color.setHex(desert?0x9a7a56:(snow?0x8a9298:(city?0x70706c:0x6b6558)));
+    MAT.trunk.color.setHex(snow?0x3a3230:0x4a3a28);
+    G.detectRange=night?46:(desert?72:(snow?58:(city?52:66)));
   }
   var RETREAT_REWARD=600, EARLY_BONUS=1000, REPAIR_PER_HP=6, MOMENTUM_RETREAT=35;
   function allyWinChance(node){
@@ -4127,8 +4599,8 @@
     if(u.isBoss){
       updateBossBar();
       explosionFx(p.x,p.y+1,p.z,true);
-      radio('司令','要塞重戦車、撃破確認！あとは司令部を制圧しろ07！',true);
-      toast('要塞重戦車を撃破！');
+      radio('司令',u.name+'、撃破確認！あとは制圧しろ07！',true);
+      toast(u.name+'を撃破！');
     }
     /* v1-21a: a dead unit's obstacle dies with it (turret
        emplacements above all — see addEmplacement) */
@@ -4266,7 +4738,8 @@
      the count is final) the toast reads the counter and the rest. */
   function objectiveToast(o){
     if(G.missionType!=='depot'||!o.depotTarget)return;
-    var down=dynamics.filter(function(d){return d.depotTarget&&!d.alive;}).length;
+    var down=dynamics.filter(function(d){
+      return d.depotTarget&&!d.alive&&(!d.theme||d.theme===currentTheme);}).length;
     toast('目標破壊 '+down+'/'+G.depotTotal+
       '（残り '+(G.depotTotal-down)+'個）');
   }
@@ -4873,12 +5346,13 @@
     updateFieldRepairBtn();
   }
   function updateBossBar(){
-    var show=(G.opId==='fortress'&&G.missionType==='final'&&boss.alive&&G.state==='playing');
+    var show=((G.opId==='fortress'||G.opId==='city')&&G.missionType==='final'&&boss.alive&&G.state==='playing');
     $('bossWrap').classList.toggle('on',!!show);
     if(show){
-      var pct=clamp(boss.hp/boss.maxHp*100,0,100);
+      var denom=boss.hpMaxEff||boss.maxHp;
+      var pct=clamp(boss.hp/denom*100,0,100);
       $('bossBar').style.width=pct+'%';
-      $('bossHp').textContent=Math.max(0,Math.ceil(boss.hp))+' / '+boss.maxHp;
+      $('bossHp').textContent=Math.max(0,Math.ceil(boss.hp))+' / '+denom;
     }
   }
   function updateEscortBar(){
@@ -4892,6 +5366,9 @@
     node=node||null;
     type=type||'capture';
     G.missionType=type;
+    // v1-23a: the desert defence node is fought in a sandstorm
+    G.sandstorm=(currentTheme==='desert'&&type==='defense');
+    if(currentTheme==='desert')G.detectRange=G.sandstorm?40:72;
     shells.forEach(function(sh){scene.remove(sh.m);}); shells.length=0;
     missiles.forEach(function(m){scene.remove(m.m);}); missiles.length=0;
     particles.forEach(function(pt){scene.remove(pt.s);}); particles.length=0;
@@ -4952,20 +5429,31 @@
     if(currentTheme==='port')scale*=1.12;
     if(currentTheme==='night')scale*=1.05;
     if(currentTheme==='fortress')scale*=1.18;
+    if(currentTheme==='desert')scale*=1.22;
+    if(currentTheme==='snow')scale*=1.26;
+    if(currentTheme==='city')scale*=1.32;
     if(G.earlyAssault)scale*=1.25;
     if(type==='final'&&G.op.cleared[1])scale*=.8; // node 2 cut: weaker hulls
     if(retreat)scale*=1.1;
-    G.enemyDmgMul=(G.earlyAssault?1.25:1)*(currentTheme==='port'?1.12:(currentTheme==='night'?1.05:(currentTheme==='fortress'?1.18:1)));
+    G.enemyDmgMul=(G.earlyAssault?1.25:1)*(currentTheme==='port'?1.12:
+      (currentTheme==='night'?1.05:(currentTheme==='fortress'?1.18:
+      (currentTheme==='desert'?1.22:(currentTheme==='snow'?1.26:
+      (currentTheme==='city'?1.32:1))))));
     enemies.forEach(function(e,i){
       var active=true;
       if(e.isBoss){
-        // the fortress heavy tank guards only the last final node
-        active=(G.opId==='fortress'&&type==='final');
+        // the heavy tank guards the fortress final, then returns
+        // stronger for the city-hall battle (v1-23a)
+        active=((G.opId==='fortress'||G.opId==='city')&&type==='final');
+        e.name=(G.opId==='city')?'市街重戦車':'要塞重戦車';
+        e.reward=(G.opId==='city')?2000:1500;
+        var bossLabel=document.querySelector('#bossWrap span');
+        if(bossLabel)bossLabel.textContent=e.name;
         e.hitFlash=0; e.telegraph=0;
         if(e.aimLine)e.aimLine.visible=false;
         if(!active){ e.alive=false; e.group.visible=false; return; }
         e.alive=true; e.group.visible=true;
-        e.hp=Math.round(e.maxHp*scale);
+        e.hp=Math.round(e.maxHp*scale); e.hpMaxEff=e.hp;
         e.x=0; e.z=-58; e.heading=0; e.turretAngle=0;
         e.waypoints=[[-10,-60],[10,-60],[10,-50],[-10,-50]];
         e.wpIndex=0; e.fireTimer=rand(1.6,2.4);
@@ -4981,7 +5469,9 @@
                (type==='support'&&e===extraTank)||
                (currentTheme==='port'&&!retreat&&type!=='defense')||
                (currentTheme==='port'&&type==='defense'&&e===extraTank)||
-               (currentTheme==='fortress'&&!retreat);
+               (currentTheme==='fortress'&&!retreat)||
+               ((currentTheme==='desert'||currentTheme==='snow'||
+                 currentTheme==='city')&&!retreat);
       }
       else if(type==='defense')active=(e.kind==='tank'||e.kind==='drone');
       else if(retreat)active=(e.kind==='tank'||e===drones[0]);
@@ -5028,7 +5518,9 @@
     else if(type==='support')setZone(G.supportSide==='left'?-38:38,-40,13,'救援圏');
     else if(type==='escort'||type==='barrage')setZone(0,-58,12,'到達');
     else setZone(0,-52,14,zoneLabel);
-    G.depotTotal=dynamics.filter(function(o){return o.depotTarget;}).length;
+    // v1-23a: depot targets are per-field; count only this theme's
+    G.depotTotal=dynamics.filter(function(o){
+      return o.depotTarget&&o.alive;}).length;
     enemies.concat(trucks).concat([player,ally,escort]).forEach(function(u){
       u.vx=0; u.vz=0; u.ax=0; u.az=0; u.prevX=u.x; u.prevZ=u.z;
     });
@@ -5050,12 +5542,14 @@
     G.capture=0; G.capturing=false; G.contested=false;
     G.captureNeed=(type==='final')?14:((type==='support')?10:12);
     G.timeLeft=(type==='raid')?110:((type==='defense')?70:
-      ((type==='depot')?130:((type==='barrage')?150:null)));
+      ((type==='depot')?(currentTheme==='desert'?150:
+        (currentTheme==='city'?140:130)):
+      ((type==='barrage')?150:null)));
     G.missionTime=0; G.defenseGauge=100; G.defenseWave=1; G.trucksDown=0;
     G.objectivePct=(type==='defense')?1:0;
     G.retreatStartDist=Math.max(1,dist2D(player.x,player.z,CHECK.x,CHECK.z));
     G.kills=0; G.earned=0; G.earnedKill=0; G.damageTaken=0; G.shake=0;
-    G.moveVec.x=0; G.moveVec.z=0;
+    G.moveVec.x=0; G.moveVec.z=0; player.vx=0; player.vz=0;
     zoneProg.scale.setScalar(type==='defense'?(CHECK.r-.6):.001);
     zoneRing.material.color.setHex(type==='defense'?0xa8c86a:0xe0b85a);
     var titles={capture:'目標：検問所を制圧せよ',raid:'目標：補給トラック3台を破壊し離脱せよ',
@@ -5126,9 +5620,11 @@
         support:'07、'+(G.supportSide==='left'?'左翼':'右翼')+'を救援しろ。03はそちらに残る。反対側は増援が来るぞ',
         escort:'07、輸送トラックを北まで護衛しろ。敵はトラックを狙う',
         barrage:'07、砲撃の赤い円を避けて北へ突破しろ',
-        final:(G.opId==='fortress'?'07、要塞重戦車を撃破し、司令部を制圧しろ。最後の契約だ':'07、いよいよ司令部だ。制圧すれば作戦完了だ')};
+        final:(G.opId==='fortress'?'07、要塞重戦車を撃破し、司令部を制圧しろ。最後の契約だ':(G.opId==='city'?'07、市街重戦車を撃破し、市庁舎を制圧しろ':'07、いよいよ司令部だ。制圧すれば作戦完了だ'))};
       radio('司令',lines[type],true);
-      toast('作戦開始：'+NODES[G.op.selected].short);
+      toast(G.sandstorm?'砂嵐接近：視界が落ちる。陣地を守れ':
+        (currentTheme==='snow'?'雪原：地面が滑る（中央の凍った湖は特に）':
+        '作戦開始：'+NODES[G.op.selected].short));
     }
     refreshBGM(); // battle track (night / fortress variants inside)
   }
@@ -5176,7 +5672,7 @@
       G.op.momentum=clamp(G.op.momentum+delta,5,95);
     }
     // progression
-    var wasUnlocked=lastUnlocked();
+    var wasUnlocked=lastUnlocked(), wasSeason2=season2Unlocked();
     var nextText='';
     if(retreat){
       G.op.retreatNext=false;
@@ -5210,6 +5706,7 @@
       nextText='仲間部隊大敗――次は撤退戦';
     }
     G.justUnlocked=(!wasUnlocked&&lastUnlocked());
+    G.justUnlockedSeason2=(!wasSeason2&&season2Unlocked());
     G.lastResult={won:won,retreat:retreat,replayNode:replayNode,allyWin:allyWin,
       momentumBefore:momentumBefore,momentumAfter:G.op.momentum,nextText:nextText};
     // title / sub
@@ -5217,7 +5714,8 @@
     var titles={capture:'制圧完了',raid:'襲撃成功',defense:'防衛成功',final:'作戦完了',
       depot:'襲撃成功',support:'救援成功',escort:'護衛成功',barrage:'突破成功',retreat:'撤退成功'};
     if(won){ t.textContent=replayNode?'再挑戦成功':
-      (G.opId==='fortress'&&G.missionType==='final')?'全作戦制圧':titles[G.missionType]; t.className='win'; }
+      (G.missionType==='final'&&allOpsCleared())?'全作戦制圧':
+      (G.opId==='fortress'&&G.missionType==='final')?'要塞制圧':titles[G.missionType]; t.className='win'; }
     else{
       t.className='lose';
       t.textContent=(player.hp<=0)?'自車大破':
@@ -5270,7 +5768,8 @@
       rows.push(['輸送トラック',escort.alive?('到達（耐久 '+Math.ceil(escort.hp)+'）'):'大破']);
     }
     if(G.justUnlocked)rows.push(['ラスト作戦','要塞決戦作戦が解放された！']);
-    if(allOpsCleared()&&G.opId==='fortress'&&won&&G.missionNode===3&&!replayNode)rows.push(['全作戦','全作戦制圧']);
+    if(G.justUnlockedSeason2)rows.push(['新契約','砂漠・雪原・市街地作戦が解放された！']);
+    if(allOpsCleared()&&won&&G.missionNode===3&&!replayNode)rows.push(['全作戦','全作戦制圧']);
     rows.push(['次',nextText]);
     $('resultBreakdown').innerHTML=rows.map(function(r){
       return '<div class="breakRow'+(r[2]?' total':'')+'"'+(r[3]?' id="'+r[3]+'"':'')+'><span class="bk">'+r[0]+
@@ -5286,7 +5785,7 @@
     if(opComplete&&G.opId==='fortress'){
       playMovie('ending',function(){
         backToHangar(); openContracts();
-        sysMsg('全作戦制圧！要塞決戦作戦Clear（獲得 '+fmt(earnedTotal)+' Cr）');
+        sysMsg((G.justUnlockedSeason2?'要塞Clear！新契約「砂漠・雪原・市街地作戦」が解放された':'要塞決戦作戦Clear')+'（獲得 '+fmt(earnedTotal)+' Cr）');
       });
     }else if(opComplete){
       playMovie('clear',showResult);
@@ -5306,6 +5805,10 @@
     if(G.justUnlocked){
       G.justUnlocked=false;
       sysMsg('3作戦Clear！ラスト作戦「要塞決戦作戦」が解放された');
+    }
+    if(G.justUnlockedSeason2){
+      G.justUnlockedSeason2=false;
+      sysMsg('要塞Clear！新契約「砂漠・雪原・市街地作戦」が解放された');
     }
   }
   function backToHangar(){
@@ -5392,7 +5895,7 @@
   function updateHangar(){
     var def=currentOpDef();
     $('opTitle').textContent=def.name+(G.completedOps[G.opId]?'　✓':'');
-    $('opKicker').textContent='傭兵部隊 作戦マップ　'+starsText(def.stars)+(def.last?'　ラスト':'');
+    $('opKicker').textContent='傭兵部隊 作戦マップ　'+starsText(def.stars)+(def.last?'　ラスト':(def.season2?'　新契約':''));
     // nodes
     var html='';
     NODES.forEach(function(n,i){
@@ -5429,13 +5932,13 @@
     var done=G.op.cleared.filter(Boolean).length;
     var sortie=$('sortieBtn');
     if(G.op.over){
-      var overText={complete:(def.last?'全作戦制圧。要塞は落ち、契約は全て果たされた。':def.name+'完了。主目標は制圧した。'),
+      var overText={complete:(def.last?'要塞は落ちた。砂漠・雪原・市街地の新契約が解放されている。':def.name+'完了。主目標は制圧した。'),
         retreated:'撤退して作戦は途中終了。報酬は保持している。',
         failed:'作戦失敗。態勢を立て直して再挑戦しろ。'}[G.op.over];
       $('opStatus').textContent=overText;
       $('briefTitle').textContent='作戦終了';
       $('briefBody').textContent=G.completedOps[G.opId]?
-        'Clear済み。最初から繰り返して資金稼ぎできる（目標報酬70%・撃破報酬は通常）。Clear印とラスト解放は消えない。':
+        'Clear済み。最初から繰り返して資金稼ぎできる（目標報酬70%・撃破報酬は通常）。Clear印と解放は消えない。':
         'クレジットと装備はそのまま引き継ぐ。同じ作戦の再挑戦も、契約一覧から別の作戦も選べる。';
       $('briefWarn').style.display='none';
       $('briefMeta').innerHTML='制圧節点 <b>'+done+'/4</b>　出撃 <b>'+G.op.sorties+'回</b>';
@@ -5457,7 +5960,7 @@
       var replay=!!G.op.cleared[G.op.selected]; // v1-13a
       $('opStatus').textContent=replay?
         '再挑戦を選択中。進行は次の節点のまま変わらない。（制圧 '+done+'/4）':
-        '節点を順に制圧し、'+(def.last?'要塞司令部':'主目標・司令部')+'へ迫れ。（制圧 '+done+'/4）';
+        '節点を順に制圧し、'+(def.last?'要塞司令部':'主目標')+'へ迫れ。（制圧 '+done+'/4）';
       $('briefTitle').textContent=n.name+
         (early?'（早期突入）':(replay?'（再挑戦）':''));
       $('briefBody').textContent=n.brief;
@@ -5562,6 +6065,8 @@
   }
   /* ---------- v1-4a contract list ---------- */
   function opStatusText(def){
+    if(def.season2&&!season2Unlocked())
+      return {t:'未解放 — 要塞決戦作戦Clearで解放される新契約',done:false,locked:true};
     if(def.last&&!lastUnlocked())
       return {t:'未解放 — 3作戦すべてClearで解放（現在 '+clearedOpCount()+'/3）',done:false,locked:true};
     var st=G.ops[def.id];
@@ -5577,21 +6082,23 @@
     if(G.completedOps[def.id]&&G.replayOps[def.id])
       return {t:'✓ 周回開始（目標報酬70%）',done:true};
     if(def.last)return {t:'解放済み — ラスト作戦',done:false};
+    if(def.season2)return {t:'解放済み — 新契約',done:false};
     return {t:'未着手',done:false};
   }
   function renderContracts(){
     $('contractsSub').textContent=allOpsCleared()?
       '全作戦制圧。傭兵部隊の契約は全て果たされた。再挑戦もできる。':
-      (lastUnlocked()?'ラスト作戦「要塞決戦作戦」が解放されている。クレジット・耐久・装備は作戦をまたいで保持。':
-      '3作戦すべてClearで、ラスト作戦「要塞決戦作戦」が解放される（現在 '+clearedOpCount()+'/3）。クレジット・耐久・装備は保持。');
+      (season2Unlocked()?'新契約「砂漠作戦」「雪原作戦」「市街地作戦」が解放されている。クレジット・耐久・装備は作戦をまたいで保持。':
+      (lastUnlocked()?'ラスト作戦「要塞決戦作戦」が解放されている。Clearすると砂漠・雪原・市街地の新契約が開く。':
+      '3作戦すべてClearで要塞決戦作戦が、そのClearで砂漠・雪原・市街地の新契約が解放される（現在 '+clearedOpCount()+'/3）。'));
     var html='';
     OPS.forEach(function(def){
       var total=def.nodes.reduce(function(a,n){return a+n.reward;},0);
       var st=opStatusText(def);
       var cur=(def.id===G.opId);
-      html+='<div class="contractCard'+(cur?' current':'')+(def.last?' last':'')+(st.locked?' locked':'')+'">'+
+      html+='<div class="contractCard'+(cur?' current':'')+(def.last?' last':'')+(def.season2?' season2':'')+(st.locked?' locked':'')+'">'+
         '<div class="cHead"><span class="cStars">'+starsText(def.stars)+'</span>'+
-        '<span class="cName">'+def.name+(def.last?'（ラスト）':'')+(G.completedOps[def.id]?'　✓':'')+'</span></div>'+
+        '<span class="cName">'+def.name+(def.last?'（ラスト）':(def.season2?'（新契約）':''))+(G.completedOps[def.id]?'　✓':'')+'</span></div>'+
         '<div class="cBrief">'+def.brief[0]+'<br>'+def.brief[1]+'</div>'+
         '<div class="cMeta">契約金目安 <b>'+fmt(total)+' Cr</b>（節点報酬の合計）<br>'+
         (G.completedOps[def.id]?'周回：<b>目標報酬70%</b>・撃破報酬は通常<br>':'')+
@@ -5618,9 +6125,11 @@
     var def=null;
     OPS.forEach(function(d){if(d.id===id)def=d;});
     if(!def)return;
-    if(def.last&&!lastUnlocked()){
+    if(!opUnlocked(def)){
       initAudio(); SFX.denied();
-      sysMsg('要塞決戦作戦は未解放です。渓谷・夜間・港湾の3作戦すべてをClearすると解放されます（現在 '+clearedOpCount()+'/3）');
+      sysMsg(def.season2?
+        def.name+'は未解放です。要塞決戦作戦をClearすると、砂漠・雪原・市街地の新契約が解放されます':
+        '要塞決戦作戦は未解放です。渓谷・夜間・港湾の3作戦すべてをClearすると解放されます（現在 '+clearedOpCount()+'/3）');
       renderContracts();
       return;
     }
@@ -6166,12 +6675,32 @@
       mcut(3.8,'fortress',[29,17,-12],[23,14,-18],[0,3,-56],[0,3,-56],'司令','外郭、補給線、陣地を突破し、司令部へ迫れ'),
       mcut(4.2,'fortress',[10,5,66],[8,4,62],[0,2,50],[0,2,48],'司令','重戦車を撃破し、要塞を制圧しろ。健闘を祈る')
     ]};
+    if(id==='op-desert')return {title:'砂漠作戦 オープニング',theme:'desert',reset:true,cuts:[
+      mcut(3.8,'desert',[27,18,84],[20,13,72],[0,2,20],[0,2,30],'司令','砂漠作戦。要塞の先の新契約だ、07','lock'),
+      mcut(3.8,'desert',[12,5,66],[9,4,60],[0,2,48],[0,2,46],'味方戦車03','遮蔽が少ない。遠くから撃ち合う形になるな'),
+      mcut(3.8,'hq',[29,17,-12],[23,14,-18],[0,3,-56],[0,3,-56],'司令','油田を燃やし、砂嵐の中で陣地を守れ'),
+      mcut(3.8,'hq',[-17,6,-26],[-14,5.5,-31],[4,2,-54],[2,2,-54],'司令','砂漠司令部を制圧しろ。報酬は要塞以上だ')
+    ]};
+    if(id==='op-snow')return {title:'雪原作戦 オープニング',theme:'snow',reset:true,cuts:[
+      mcut(3.8,'snow',[26,17,86],[19,12,74],[0,2,24],[0,2,34],'司令','雪原作戦。雪と凍った湖の戦場だ','lock'),
+      mcut(3.8,'snow',[10,5,72],[8,4,68],[0,2,56],[0,2,54],'味方戦車03','地面が滑る。止まりにくいから早めに減速だ'),
+      mcut(3.8,'hq',[-17,6,-26],[-14,5.5,-31],[4,2,-54],[2,2,-54],'司令','補給の護衛と側面支援、判断が問われる'),
+      mcut(3.8,'hq',[28,16,-16],[22,13,-22],[0,3,-56],[0,3,-56],'司令','雪原要塞を制圧しろ、07')
+    ]};
+    if(id==='op-city')return {title:'市街地作戦 オープニング',theme:'city',reset:true,cuts:[
+      mcut(3.8,'city',[27,18,84],[20,13,72],[0,2,20],[0,2,30],'司令','市街地作戦。建物が密集する街区だ','lock'),
+      mcut(3.8,'city',[12,5,66],[9,4,60],[0,2,48],[0,2,46],'味方戦車03','路地と交差点…建物の影に気をつけろ'),
+      mcut(4.2,'city',[12,4,-30],[9,3.2,-38],[0,3,-58],[0,3,-58],'味方戦車03','あの重戦車、また出てきたのか'),
+      mcut(3.8,'hq',[29,17,-12],[23,14,-18],[0,3,-56],[0,3,-56],'司令','建物を崩して道を作れ。市庁舎を制圧しろ')
+    ]};
     if(id==='clear')return {title:def.name+' Clear',theme:def.theme,reset:false,cuts:[
       mcut(3.6,'clear',[14,7,-27],[11,6,-32],[0,2.5,-46],[0,2.5,-46],'司令','作戦完了を確認。よくやった、07','boom'),
       mcut(3.6,'clear',[-15,6,-25],[-12,5.5,-29],[-4,2,-40],[-4,2,-40],'味方戦車03','こちら03。無事だ。帰投しよう'),
       mcut(3.6,'clear',[24,15,-15],[19,12,-21],[0,3,-50],[0,3,-50],'司令','契約金は振り込んだ。次の契約を選べ'),
       mcut(3.8,'clear',[-21,10,-23],[-17,9,-27],[0,3,-52],[0,3,-52],'司令',
-        G.justUnlocked?'3作戦制圧。要塞決戦作戦が解放された':'この調子で、要塞への道を切り開け')
+        G.justUnlockedSeason2?'要塞は落ちた。砂漠、雪原、市街地の新契約が待っている':
+        (G.justUnlocked?'3作戦制圧。要塞決戦作戦が解放された':
+        (allOpsCleared()?'全ての契約が果たされた。傭兵部隊、帰投せよ':'次の契約を選べ、07')))
     ]};
     if(id==='defeat-retreat')return {title:def.name+' 敗戦',theme:def.theme,reset:false,cuts:[
       mcut(4.2,'retreat',[13,7,69],[10,6,64],[0,2,42],[0,2,42],'味方戦車03','こちら03。離脱地点へ向かう。ついてこい、07'),
@@ -6208,6 +6737,9 @@
     zoneRing.visible=false; zoneFill.visible=false; zoneProg.visible=false;
     fortressGroup.visible=(kind==='fortress'||kind==='gameover'||kind==='ending'||currentTheme==='fortress');
     portGroup.visible=(kind==='port'||currentTheme==='port');
+    desertGroup.visible=(kind==='desert'||currentTheme==='desert');
+    snowGroup.visible=(kind==='snow'||currentTheme==='snow');
+    cityGroup.visible=(kind==='city'||currentTheme==='city');
     // default enemy line in the north
     stageUnit(enemies[0],-14,-30,Math.PI);
     stageUnit(enemies[1],16,-24,Math.PI);
@@ -6226,7 +6758,7 @@
       escort.group.position.set(7,0,34); escort.group.rotation.y=escort.heading+Math.PI;
       trucks[0].group.visible=true;
       trucks[0].group.position.set(trucks[0].x,0,-16);
-    }else if(kind==='fortress'){
+    }else if(kind==='fortress'||kind==='city'){
       stageUnit(player,0,52,Math.PI); stageUnit(ally,-9,58,Math.PI);
       stageUnit(enemies[0],-18,-44,Math.PI); stageUnit(enemies[1],18,-44,Math.PI);
       stageUnit(boss,0,-58,0);
@@ -7051,13 +7583,14 @@
       if(l>1){mx/=l;mz/=l;}
     }
     var mag=Math.sqrt(mx*mx+mz*mz);
-    if(G.fieldRepair>0)player.speed=0; // stopped while repairing
-    else if(mag>.12){
+    var sp=0, dvx=0, dvz=0;
+    if(G.fieldRepair<=0&&mag>.12){
       var mw=screenToWorld(mx,mz);
       var desired=Math.atan2(mw.x,mw.z);
-      player.heading=angleLerp(player.heading,desired,dt*3.4*G.turnMul);
+      player.heading=angleLerp(player.heading,desired,
+        dt*3.4*G.turnMul*(currentTheme==='snow'?.82:1));
       var align=Math.cos(angleDiff(player.heading,desired));
-      var sp=13.5*G.speedMul*clamp(mag,0,1)*clamp(align*1.25,0,1);
+      sp=13.5*G.speedMul*clamp(mag,0,1)*clamp(align*1.25,0,1);
       // v1-16a: collapsed-building rubble is passable but slow
       // (v1-18a: a dozer blade ploughs through at full speed)
       if(!G.shop.dozer)for(var rbi=0;rbi<dynamics.length;rbi++){
@@ -7070,13 +7603,37 @@
           break;
         }
       }
-      player.x+=Math.sin(player.heading)*sp*dt;
-      player.z+=Math.cos(player.heading)*sp*dt;
+      dvx=Math.sin(player.heading)*sp;
+      dvz=Math.cos(player.heading)*sp;
+    }
+    if(currentTheme==='snow'){
+      /* v1-23a snow slip: the hull carries inertia. Velocity eases
+         toward the desired velocity slowly on snow and very slowly
+         on the frozen lake, so stopping and turning overshoot.
+         Field repair brakes harder. Other fields keep the exact
+         pre-v1-23a kinematic movement. */
+      var onIce=dist2D(player.x,player.z,ICE_LAKE.x,ICE_LAKE.z)<ICE_LAKE.r;
+      var grip=G.fieldRepair>0?3.2:(onIce?.85:1.8);
+      var kk=1-Math.exp(-grip*dt);
+      player.vx=(player.vx||0)+(dvx-(player.vx||0))*kk;
+      player.vz=(player.vz||0)+(dvz-(player.vz||0))*kk;
+      player.x+=player.vx*dt;
+      player.z+=player.vz*dt;
+      player.speed=Math.sqrt(player.vx*player.vx+player.vz*player.vz);
+      if(onIce&&player.speed>6&&G.time-(G.iceToastAt||-99)>9){
+        G.iceToastAt=G.time; toast('凍った湖の上は滑る！');
+      }
+    }else{
+      player.vx=dvx; player.vz=dvz;
+      player.x+=dvx*dt;
+      player.z+=dvz*dt;
       player.speed=sp;
+    }
+    if(player.speed>1){
       /* v1-18a dozer: light props (crates / barricades) in front of
          the blade are shoved aside instead of stopping the hull.
          Fuel tanks, containers and buildings still block. */
-      if(G.shop.dozer&&sp>1){
+      if(G.shop.dozer){
         var hx=Math.sin(player.heading),hz=Math.cos(player.heading);
         dynamics.forEach(function(o){
           if(!o.alive||(o.kind!=='crate'&&o.kind!=='barricade'))return;
@@ -7084,7 +7641,7 @@
           var dx=o.x-player.x,dz=o.z-player.z;
           var d=Math.sqrt(dx*dx+dz*dz), rr=o.r+2.5;
           if(d<rr&&d>.01&&(dx*hx+dz*hz)/d>.25){
-            var push=Math.min(rr-d+.4,sp*dt*1.15);
+            var push=Math.min(rr-d+.4,player.speed*dt*1.15);
             o.x=clamp(o.x+dx/d*push,-BOUND+2,BOUND-2);
             o.z=clamp(o.z+dz/d*push,-BOUND+2,BOUND-2);
             if(o.mesh){o.mesh.position.x=o.x;o.mesh.position.z=o.z;}
@@ -7095,7 +7652,7 @@
       }
       collideObstacles(player,2.5);
       dustTrail(player,dt);
-    }else player.speed=0;
+    }
     // --- turret aiming: right stick (screen direction) / tap target / magnet ---
     if(aimStick.mag>0){
       // turret faces the stick's screen direction at any camera yaw
@@ -7507,8 +8064,8 @@
       else if(inZone)el.objectiveSub.textContent='制圧進行中… '+Math.floor(G.objectivePct*100)+'%';
       else if(G.capture>0)el.objectiveSub.textContent='制圧圏に戻れ（進行 '+Math.floor(G.objectivePct*100)+'%）';
       else el.objectiveSub.textContent='制圧圏に入って留まれ。敵を倒すと報酬が入る';
-      var bossBlock=(type==='final'&&G.opId==='fortress'&&boss.alive);
-      if(bossBlock&&inZone)el.objectiveSub.textContent='要塞重戦車を撃破しなければ制圧は完了しない';
+      var bossBlock=(type==='final'&&(G.opId==='fortress'||G.opId==='city')&&boss.alive);
+      if(bossBlock&&inZone)el.objectiveSub.textContent=boss.name+'を撃破しなければ制圧は完了しない';
       if(G.capture>=G.captureNeed&&!bossBlock){ endMission(true); return; }
       if(bossBlock)G.capture=Math.min(G.capture,G.captureNeed-.01);
     }else if(type==='raid'){
@@ -7530,7 +8087,7 @@
       var intruders=enemies.filter(function(e){
         return e.alive&&e.kind==='tank'&&dist2D(e.x,e.z,CHECK.x,CHECK.z)<CHECK.r;
       }).length;
-      if(intruders>0)G.defenseGauge-=dt*(currentTheme==='fortress'?7.4:5.5)*Math.min(3,intruders);
+      if(intruders>0)G.defenseGauge-=dt*(currentTheme==='fortress'?7.4:(G.sandstorm?6.2:5.5))*Math.min(3,intruders);
       else G.defenseGauge=Math.min(100,G.defenseGauge+dt*1.6);
       G.objectivePct=clamp(G.defenseGauge/100,0,1);
       el.objectiveSub.textContent='防衛ゲージ '+Math.ceil(G.defenseGauge)+'%'+
@@ -7541,14 +8098,15 @@
       if(G.defenseGauge<=0){ endMission(false,'gauge'); return; }
       if(G.timeLeft<=0){ endMission(true); return; }
     }else if(type==='depot'){
-      var downD=dynamics.filter(function(o){return o.depotTarget&&!o.alive;}).length;
+      var downD=dynamics.filter(function(o){
+        return o.depotTarget&&!o.alive&&(!o.theme||o.theme===currentTheme);}).length;
       if(downD<G.depotTotal){
         G.objectivePct=G.depotTotal?downD/G.depotTotal:1;
-        el.objectiveSub.textContent='弾薬庫破壊 '+downD+'/'+G.depotTotal+
+        el.objectiveSub.textContent='目標破壊 '+downD+'/'+G.depotTotal+
           '（残り '+(G.depotTotal-downD)+'個・赤い◆）　'+fmtTime(G.timeLeft);
       }else{
         G.objectivePct=1;
-        el.objectiveSub.textContent='弾薬庫壊滅。南の離脱地点へ入れ　残り '+fmtTime(G.timeLeft);
+        el.objectiveSub.textContent='目標壊滅。南の離脱地点へ入れ　残り '+fmtTime(G.timeLeft);
         if(inZone){ endMission(true); return; }
       }
       if(G.timeLeft<=0){ endMission(false,'timeout'); return; }
@@ -7581,6 +8139,23 @@
     zoneRing.material.opacity=.55+.4*Math.sin(G.time*4);
   }
 
+  /* v1-23a sandstorm (desert defence): fog closes in with gusts and
+     sand streams past the hull; detectRange was cut in resetMission.
+     applyTheme restores the clear desert air afterwards. */
+  function updateSandstorm(dt){
+    if(!G.sandstorm)return;
+    var gust=clamp(.5+.5*Math.sin(G.time*.45)+.25*Math.sin(G.time*1.7),0,1);
+    scene.fog.near=lerp(42,24,gust);
+    scene.fog.far=lerp(138,90,gust);
+    scene.background.setHex(0xd8b078);
+    scene.fog.color.setHex(0xd8b078);
+    if(Math.random()<dt*34){
+      spawnParticle(player.x-rand(18,34),rand(.4,4.5),
+        player.z+rand(-30,30),
+        {color:0xd8b078,vx:rand(18,27),vz:rand(1,5),vy:rand(-.2,.5),
+         size:rand(2,4.2),life:rand(1.2,1.9),grow:1.4,opacity:.32,drag:0});
+    }
+  }
   function updateTimers(dt){
     updateCountdown();
     updateFieldRepair(dt);
@@ -7897,6 +8472,7 @@
           updateAlly(dt);
           enemies.forEach(function(e){updateEnemy(e,dt);});
           updateObjective(dt);
+          updateSandstorm(dt);
           trackVelocities(dt);
           updateTimers(dt);
         }
@@ -7949,7 +8525,7 @@
       markOn:el.repairMark.classList.contains('on')};},
     paused:function(){return G.paused;},
     quit:openQuitConfirm,abort:abortMission,resume:closeQuitConfirm,
-    credits:function(){return G.credits;},player:function(){return {x:player.x,z:player.z,hp:player.hp,heading:player.heading};},
+    credits:function(){return G.credits;},player:function(){return {x:player.x,z:player.z,hp:player.hp,heading:player.heading,vx:player.vx||0,vz:player.vz||0,speed:player.speed||0};},
     cam:function(){return {yaw:G.camYaw,target:G.camYawTarget,home:G.camYawHome,
       hold:camHold.dir,bound:BOUND,lowBlend:G.camLowBlend,
       back:G.camBack,height:G.camHeight,fov:camera.fov,
@@ -7970,7 +8546,7 @@
     selectNode:selectNode,repair:doRepair,newOperation:newOperation,
     ops:function(){return OPS.map(function(d){return {id:d.id,name:d.name,stars:d.stars,
       theme:d.theme,status:opStatusText(d).t,completed:!!G.completedOps[d.id],
-      locked:!!(d.last&&!lastUnlocked()),last:!!d.last,replay:!!G.replayOps[d.id],
+      locked:!opUnlocked(d),last:!!d.last,season2:!!d.season2,replay:!!G.replayOps[d.id],
       cleared:G.ops[d.id].cleared.slice(),momentum:G.ops[d.id].momentum,
       over:G.ops[d.id].over,retreatNext:G.ops[d.id].retreatNext};});},
     switchOp:switchOperation,openContracts:openContracts,closeContracts:closeContracts,
@@ -7996,7 +8572,13 @@
     cycleSound:cycleSoundMode,
     nextCut:function(){nextMovieCut();},
     playMovie:function(id){playMovie(id,function(){backToHangar();});},
-    unlock:function(){return {count:clearedOpCount(),unlocked:lastUnlocked(),allClear:allOpsCleared()};},
+    unlock:function(){return {count:clearedOpCount(),unlocked:lastUnlocked(),
+      season2:season2Unlocked(),allClear:allOpsCleared()};},
+    env:function(){return {theme:currentTheme,sandstorm:!!G.sandstorm,
+      fogNear:scene.fog.near,fogFar:scene.fog.far,detectRange:G.detectRange,
+      desertVisible:desertGroup.visible,snowVisible:snowGroup.visible,
+      cityVisible:cityGroup.visible,
+      themedProps:dynamics.filter(function(o){return o.theme===currentTheme&&o.alive;}).length};},
     boss:function(){return {alive:boss.alive,hp:boss.hp,maxHp:boss.maxHp,x:boss.x,z:boss.z,
       barShown:$('bossWrap').classList.contains('on')};},
     completeOp:function(id){if(G.ops[id]){G.completedOps[id]=true;renderContracts();updateHangar();}},
@@ -8039,7 +8621,8 @@
     barrage:function(){return barrageMarks.filter(function(b){return b.active;})
       .map(function(b){return {x:b.x,z:b.z,t:b.t,dur:b.dur};});},
     depot:function(){return {total:G.depotTotal,
-      down:dynamics.filter(function(o){return o.depotTarget&&!o.alive;}).length,
+      down:dynamics.filter(function(o){
+        return o.depotTarget&&!o.alive&&(!o.theme||o.theme===currentTheme);}).length,
       objRings:dynamics.filter(function(o){
         return o.depotTarget&&o.objFoot&&o.objFoot.visible;}).length,
       sub:el.objectiveSub.textContent};},
