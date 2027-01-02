@@ -25,8 +25,6 @@
   /* ---------- HUD: top stays clear for the road ahead; info sits low ---------- */
   #hud{position:absolute;inset:0;pointer-events:none;display:none}
   #hud.on{display:block}
-  #minimapPlate{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));padding:4px;line-height:0}
-  #minimap{display:block;width:76px;height:76px}
   #infoBand{position:absolute;left:calc(50% - 36px);transform:translateX(-50%);bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(440px,calc(100% - 400px));padding:5px 12px 6px;line-height:1.3}
   #objectiveRow{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
   #objectiveText{font-size:14px;font-weight:800;letter-spacing:.04em;flex:none}
@@ -307,7 +305,6 @@
   body.app-portrait .howto{font-size:11px;line-height:1.5}
   body.app-portrait .pcOnly,body.app-short .pcOnly{display:none}
   body.app-portrait #rotateHint{display:block;top:calc(60px + env(safe-area-inset-top,0px));max-width:92%;white-space:normal;text-align:center}
-  body.app-portrait #minimap{width:64px;height:64px}
   body.app-portrait #infoBand{left:50%;width:min(366px,94%);bottom:calc(278px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   body.app-portrait #objectiveRow{flex-wrap:wrap;gap:2px 10px}
   body.app-portrait #objectiveText{font-size:13.5px}
@@ -324,7 +321,6 @@
   body.app-portrait #radio{left:50%;bottom:calc(448px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:92%}
   body.app-portrait #controlGuide{left:50%;bottom:calc(388px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:12.5px;padding:7px 12px;max-width:94%}
   /* ---------- short landscape frame (rotated phone, landscape phone) ---------- */
-  body.app-short #minimap{width:68px;height:68px}
   body.app-short #objectiveText{font-size:13px}
   body.app-short #objectiveSub{font-size:10px}
   body.app-short #joyBase,body.app-short #aimBase{width:118px;height:118px}
@@ -1124,9 +1120,9 @@
      Portrait: the orbit arrows drop from mid-screen to just above the
      sticks at the screen edges (bottom 210px, clear of the equipment row
      at 274px and of AUTO / fire). Landscape keeps the mid-edge arrows.
-     The countdown sits at the top edge beside the minimap in landscape
-     and under the minimap in portrait, clear of the corner buttons,
-     the BGM button and the firing line. */
+     The countdown sits at the top-right corner (v1-19a: the minimap
+     that used to share that corner is removed), clear of the corner
+     buttons, the BGM button and the firing line. */
   body.app-portrait .camArrow{top:auto;transform:none;width:48px;height:58px;
     bottom:calc(210px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #countdown{position:absolute;z-index:24;display:none;width:104px;
@@ -1239,9 +1235,10 @@
   /* ---------- v1-18a: objective markers / wider customisation / support ----------
      Mission destruction targets (depot fuel + ammo crates, supply
      trucks) are the exception to the quiet v1-15a prop display: a
-     pulsing red diamond with a 目標 label, a pulsing red foot ring and
-     a red minimap dot, always on (clamped to the frame edge when off
-     screen) until destroyed. Ordinary destructibles keep the thin
+     pulsing red diamond with a 目標 label and a pulsing red foot
+     ring, always on (clamped to the frame edge when off screen)
+     until destroyed; at night the target itself also glows faint
+     red (v1-19a). Ordinary destructibles keep the thin
      orange foot ring only. */
   .propMark .objLabel{display:none;width:max-content;margin:0 auto 3px;
     padding:1px 6px;font-size:10px;font-weight:800;letter-spacing:.18em;
@@ -1340,6 +1337,45 @@
   body.app-short:not(.app-portrait) .paintBtn{min-height:46px;padding:6px 10px}
   body.app-verylow:not(.app-portrait) #shopPanel h1{display:none}
   body.app-short:not(.app-portrait) .supportPick button{min-height:34px;min-width:50px}
+
+  /* ---------- v1-19a: night objective glow / no minimap / loader ----------
+     The minimap is gone (Ito: it was too small to read); the field is
+     unchanged and the countdown now sits in the freed top-right
+     corner in portrait, landscape and the rotated frame alike.
+     The shop upgrade tab gains a fifth row (装填装置 Lv0-3), so rows
+     compact a little to keep every tab on one screen. */
+  #countdown{right:calc(8px + env(safe-area-inset-right,0px))}
+  body.app-short:not(.app-portrait) #countdown{
+    right:calc(8px + env(safe-area-inset-right,0px))}
+  body.app-portrait #countdown{top:calc(8px + env(safe-area-inset-top,0px));
+    right:calc(8px + env(safe-area-inset-right,0px))}
+  .shopRow{padding:8px 12px}
+  .shopBuy{min-height:46px}
+  body.app-portrait .shopRow{padding:7px 10px}
+  body.app-portrait .shopBuy{min-height:42px}
+  body.app-tinyportrait .shopRow{padding:5px 9px}
+  body.app-tinyportrait .shopBuy{min-height:38px}
+  body.app-short:not(.app-portrait) #shopPanel{gap:2px;padding-top:5px;padding-bottom:5px}
+  body.app-short:not(.app-portrait) .shopNote{display:none}
+  /* five rows fit a 390px-high landscape frame without the note */
+  body.app-short:not(.app-portrait) #shopItems{gap:3px}
+  body.app-short:not(.app-portrait) .shopRow{padding:2px 10px}
+  body.app-short:not(.app-portrait) .shopName{font-size:13.5px}
+  body.app-short:not(.app-portrait) .shopEffect,
+  body.app-short:not(.app-portrait) .shopNext{font-size:10px;line-height:1.3}
+  body.app-short:not(.app-portrait) .shopBuy{min-height:30px;width:104px}
+  body.app-short:not(.app-portrait) .shopTab{min-height:25px;padding:2px}
+  body.app-short:not(.app-portrait) #shopBackBtn{min-height:27px;padding:3px}
+  body.app-verylow:not(.app-portrait) .shopRow{padding:1px 8px}
+  body.app-verylow:not(.app-portrait) .shopBuy{min-height:26px;
+    padding:1px 4px;line-height:1.15;font-size:11.5px}
+  body.app-verylow:not(.app-portrait) #shopPanel{gap:2px;
+    padding-top:4px;padding-bottom:4px}
+  body.app-verylow:not(.app-portrait) .shopTab{min-height:24px}
+  body.app-verylow:not(.app-portrait) #shopCredit{padding:1px 10px}
+  body.app-verylow:not(.app-portrait) #shopBackBtn{min-height:24px}
+  body.app-verylow:not(.app-portrait) .shopName{font-size:12.5px}
+  body.app-verylow:not(.app-portrait) .shopNext{font-size:9.5px}
 </style>
 </head>
 <body>
@@ -1349,7 +1385,6 @@
   <div id="dmgVignette"></div>
 
   <div id="hud">
-    <div id="minimapPlate" class="plate"><canvas id="minimap" width="208" height="208"></canvas></div>
     <div id="countdown" class="plate" role="timer" aria-label="残り時間"><span id="countdownLabel">残り時間</span><span id="countdownTime">0:00</span></div>
     <div id="infoBand" class="plate">
       <div id="objectiveRow"><span id="objectiveText">目標：検問所を制圧せよ</span><span id="objectiveSub">制圧圏に入って留まれ。敵を倒すと報酬が入る</span></div>
@@ -1448,7 +1483,7 @@
           <div class="ctlCell aimCell"><div class="stickIcon"></div><div class="ctlName">右スティック</div><div class="ctlSub">砲塔・照準</div></div>
           <div class="ctlCell"><div class="fireIcon">発射</div><div class="ctlName">発射ボタン</div><div class="ctlSub">主砲</div></div>
         </div>
-        <div class="howto">AUTO ONで砲塔が最寄りの敵を追う。右スティックを倒せば手動照準が優先。敵や地面の<b>タップ</b>でも照準できる。<br>画面の何もない所を<b>左右にドラッグ</b>、または画面左右端の<b>回転矢印</b>（タップで少し、長押しで回転継続）で視点回転（裏へ回った時に見渡せる）。<b>ダブルタップ</b>か左上の「視点」ボタンで元に戻る。黄色い境界帯の外と、足元に輪のある障害物は通れない。壊せる物（バリケード・木箱・コンテナ・<b>建物</b>）は<b>足元の薄い橙の輪</b>が目印で、タップで優先ロックしたり射線上に入れたりすると橙ダイヤと耐久バーが出る。<b>破壊目標</b>（弾薬庫の燃料タンク・弾薬箱、補給トラック）は<b>赤い◆「目標」マーカー</b>とミニマップの赤点で常時表示される。建物は撃ち続けるとヒビが入り、やがて崩れて瓦礫になる（瓦礫は通れるが減速する）。燃料タンクの<b>小さな橙の三角</b>は爆発の警告。戦闘中の<b>修理ボタン</b>で資金を使って耐久を回復できる（最大の半分・4秒停止して無防備、修理キット強化で75%・2.5秒。移動スティックで中断、再使用30秒。作戦マップの修理より割高）。<b>支援要請</b>（砲撃・ヘリ・空爆）はショップで解放して作戦マップで1種を装備し、戦闘中の<b>支援ボタン</b>で照準／ロック位置へ要請する（1出撃2回、味方・自車への誤爆なし）。<span class="pcOnly"><br>PC：<b>WASD</b> 移動、マウス照準、クリック／Space 発射、Q 煙幕、E ミサイル、R 修理、F 支援要請</span></div>
+        <div class="howto">AUTO ONで砲塔が最寄りの敵を追う。右スティックを倒せば手動照準が優先。敵や地面の<b>タップ</b>でも照準できる。<br>画面の何もない所を<b>左右にドラッグ</b>、または画面左右端の<b>回転矢印</b>（タップで少し、長押しで回転継続）で視点回転（裏へ回った時に見渡せる）。<b>ダブルタップ</b>か左上の「視点」ボタンで元に戻る。黄色い境界帯の外と、足元に輪のある障害物は通れない。壊せる物（バリケード・木箱・コンテナ・<b>建物</b>）は<b>足元の薄い橙の輪</b>が目印で、タップで優先ロックしたり射線上に入れたりすると橙ダイヤと耐久バーが出る。<b>破壊目標</b>（弾薬庫の燃料タンク・弾薬箱、補給トラック）は<b>赤い◆「目標」マーカー</b>で常時表示され、<b>夜間は対象自体も薄い赤でゆっくり明滅</b>する。建物は撃ち続けるとヒビが入り、やがて崩れて瓦礫になる（瓦礫は通れるが減速する）。燃料タンクの<b>小さな橙の三角</b>は爆発の警告。戦闘中の<b>修理ボタン</b>で資金を使って耐久を回復できる（最大の半分・4秒停止して無防備、修理キット強化で75%・2.5秒。移動スティックで中断、再使用30秒。作戦マップの修理より割高）。<b>支援要請</b>（砲撃・ヘリ・空爆）はショップで解放して作戦マップで1種を装備し、戦闘中の<b>支援ボタン</b>で照準／ロック位置へ要請する（1出撃2回、味方・自車への誤爆なし）。<span class="pcOnly"><br>PC：<b>WASD</b> 移動、マウス照準、クリック／Space 発射、Q 煙幕、E ミサイル、R 修理、F 支援要請</span></div>
       </div>
     </div>
   </div>
@@ -1517,6 +1552,8 @@
     </div>
   </div>
 
+
+
   <div id="saveConfirm" role="alertdialog" aria-modal="true" aria-labelledby="saveTitle">
     <div id="savePanel" class="plate">
       <div id="saveTitle">セーブデータを削除しますか？</div>
@@ -1530,7 +1567,7 @@
 
   <div id="rotateHint" class="plate">横持ち推奨。縦のままなら右上の「横画面」ボタン</div>
   <div id="sysMsg"></div>
-  <div id="version">v1-18a</div>
+  <div id="version">v1-19a</div>
   <div id="errBox"><div class="inner">
     <h2>読み込みに失敗しました</h2>
     <p id="errMsg">3Dライブラリを読み込めませんでした。通信環境を確認して、ページを再読み込みしてください。</p>
@@ -3131,6 +3168,10 @@
   var cageG=new THREE.Group(); playerParts.group.add(cageG);
   var repairKitG=new THREE.Group(); playerParts.group.add(repairKitG);
   dozerG.visible=false; cageG.visible=false; repairKitG.visible=false;
+  /* v1-19a autoloader: rides the turret rear so it turns with the
+     turret; children carry userData.lv like the armour/engine sets */
+  var loaderG=new THREE.Group(); playerParts.turret.add(loaderG);
+  loaderG.visible=false;
   var cannonSleeves=[]; // v1-18a Lv4/5 thermal sleeves on the barrel
   (function dressUpgrades(){
     function ablock(lv,w,h,d,m,x,y,z,ry,parent){
@@ -3240,6 +3281,32 @@
       var wrench=cyl(.07,.07,1.5,MAT.barrel,dx,2.06,.4,6,repairKitG);
       wrench.rotation.x=Math.PI/2;
     });
+    /* v1-19a autoloader (装填装置 Lv1-3), turret-local coords:
+       Lv1 rear bustle box on rails, Lv2 shell drum + feed tubes,
+       Lv3 side ammo boxes + top hatch. Angular boxes like the rest. */
+    function lblock(lv,w,h,d,m,x,y,z,ry){
+      var b=box(w,h,d,m,x,y,z,ry||0,loaderG);
+      b.userData.lv=lv; b.visible=false; return b;
+    }
+    [-.7,.7].forEach(function(dx){ // rails from the bustle
+      lblock(1,.18,.18,.62,MAT.darkMetal,dx,.34,2.8);
+    });
+    lblock(1,2.0,.78,.82,MAT.darkMetal,0,.55,3.18);      // housing
+    lblock(1,1.8,.14,.7,MAT.rust,0,1.0,3.18);            // lid
+    lblock(1,2.06,.16,.2,MAT.rust,0,.22,3.5);            // lower rim
+    var drum=cyl(.36,.36,1.8,MAT.rust,0,.55,3.72,14,loaderG);
+    drum.rotation.z=Math.PI/2; drum.userData.lv=2; drum.visible=false;
+    [-.55,0,.55].forEach(function(dx){ // shell feed tubes on the lid
+      var tube=cyl(.11,.11,.85,MAT.barrel,dx,1.16,3.18,8,loaderG);
+      tube.rotation.x=Math.PI/2; tube.userData.lv=2; tube.visible=false;
+    });
+    [-1.12,1.12].forEach(function(dx){ // side ammo boxes
+      lblock(3,.45,.85,.9,MAT.rust,dx,.55,3.18);
+      lblock(3,.5,.14,.94,MAT.darkMetal,dx,1.03,3.18);
+    });
+    var hatch=cyl(.45,.48,.2,MAT.darkMetal,0,1.14,3.18,12,loaderG);
+    hatch.userData.lv=3; hatch.visible=false;
+    lblock(3,1.5,.18,.1,MAT.sandbag,0,.78,3.62);         // rear stripe
   })();
   // ally
   var allyParts=buildTank(MAT.ally);
@@ -3363,6 +3430,54 @@
     g.visible=false; scene.add(g); t.objFoot=g;
   });
 
+  /* ---- v1-19a: night objective glow ----
+     At night the destruction target itself breathes a faint red
+     (2.6s period, emissive 0.07..0.53) so "that is the target" reads
+     in the dark, on top of the red diamond and foot ring.
+     Day themes never glow; a destroyed target stops at once; ordinary
+     destructibles and enemies are untouched. Depot prop materials are
+     already cloned per prop (damage darkening), truck materials are
+     cloned here so the shared MAT set (escort, enemies) cannot leak.
+     Only the ~11 target material sets are touched per frame. */
+  var NIGHT_GLOW_PERIOD=2.6, nightGlowLevel=0;
+  function collectGlowMats(root,cloneMats){
+    var mats=[];
+    if(!root)return mats;
+    root.traverse(function(m){
+      if(!m.isMesh||!m.material||!m.material.emissive)return;
+      if(cloneMats)m.material=m.material.clone();
+      if(mats.indexOf(m.material)<0)mats.push(m.material);
+    });
+    return mats;
+  }
+  dynamics.forEach(function(o){
+    if(o.depotTarget)o.glowMats=collectGlowMats(o.mesh,false);
+  });
+  trucks.forEach(function(t){ t.glowMats=collectGlowMats(t.group,true); });
+  function setGlow(mats,level){
+    if(!mats)return;
+    for(var i=0;i<mats.length;i++){
+      mats[i].emissive.setHex(0xff2a18);
+      mats[i].emissiveIntensity=level;
+    }
+  }
+  function updateNightGlow(){
+    var on=currentTheme==='night'&&G.state==='playing'&&!MOVIE;
+    var level=0;
+    if(on){
+      level=reducedMotion?.3:
+        .07+.46*(.5-.5*Math.cos(G.time/NIGHT_GLOW_PERIOD*Math.PI*2));
+    }
+    nightGlowLevel=on?level:0;
+    dynamics.forEach(function(o){
+      if(o.glowMats)setGlow(o.glowMats,
+        (on&&G.missionType==='depot'&&o.alive)?level:0);
+    });
+    trucks.forEach(function(t){
+      setGlow(t.glowMats,(on&&G.missionType==='raid'&&t.alive)?level:0);
+    });
+  }
+
   // friendly transport truck (escort node): south -> north along the road
   var escortParts=buildTruck(MAT.ally);
   var escort={kind:'escort',parts:escortParts,group:escortParts.group,x:0,z:62,
@@ -3435,7 +3550,7 @@
     enemyDmgMul:1, earnedKill:0, forcedAlly:null, lastResult:null,
     opId:'valley', ops:null, completedOps:{}, detectRange:66,
     seenIntro:{valley:true}, justUnlocked:false,
-    shop:{cannon:0,armor:0,engine:0,missile:false,dozer:false,cage:false,
+    shop:{cannon:0,armor:0,engine:0,loader:0,missile:false,dozer:false,cage:false,
         repairKit:false,paint:0,supportArtillery:false,supportHeli:false,
         supportAirstrike:false}, replayOps:{},
     cannonDamage:36, speedMul:1, turnMul:1, shopReturn:'hangar',
@@ -3625,6 +3740,7 @@
     try{
       var data={v:1,credits:G.credits,hp:player.hp,
         shop:{cannon:G.shop.cannon,armor:G.shop.armor,engine:G.shop.engine,
+              loader:G.shop.loader|0,
               missile:!!G.shop.missile,dozer:!!G.shop.dozer,cage:!!G.shop.cage,
               repairKit:!!G.shop.repairKit,paint:G.shop.paint|0,
               supportArtillery:!!G.shop.supportArtillery,
@@ -3670,6 +3786,8 @@
       G.shop.cannon=Math.round(saveNum(shop.cannon,0,5,0));
       G.shop.armor=Math.round(saveNum(shop.armor,0,5,0));
       G.shop.engine=Math.round(saveNum(shop.engine,0,5,0));
+      // v1-19a loader: absent in pre-v1-19a saves -> Lv0 (migration)
+      G.shop.loader=Math.round(saveNum(shop.loader,0,3,0));
       G.shop.missile=!!shop.missile;
       G.shop.dozer=!!shop.dozer; G.shop.cage=!!shop.cage;
       G.shop.repairKit=!!shop.repairKit;
@@ -3752,7 +3870,7 @@
     try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
     var inContracts=$('contracts').classList.contains('on');
     G.credits=2500; G.creditsAtSortie=2500;
-    G.shop={cannon:0,armor:0,engine:0,missile:false,dozer:false,cage:false,
+    G.shop={cannon:0,armor:0,engine:0,loader:0,missile:false,dozer:false,cage:false,
             repairKit:false,paint:0,supportArtillery:false,supportHeli:false,
             supportAirstrike:false};
     G.equipSmoke=true; G.equipMissile=false; G.equipSupport=null;
@@ -3859,7 +3977,7 @@
     supportBtn:$('supportBtn'),supportState:$('supportState'),
     countdown:$('countdown'),countdownTime:$('countdownTime'),
     repairMark:$('repairMark'),repairMarkFill:$('repairMarkFill'),
-    minimap:$('minimap').getContext('2d'), controlGuide:$('controlGuide')
+    controlGuide:$('controlGuide')
   };
   /* v1-14a: big countdown at the screen edge, only while a timed
      node (raid / defense / depot / barrage) is being played.
@@ -3893,98 +4011,6 @@
     el.hpBar.style.width=pct+'%';
     el.hpBar.classList.toggle('low',pct<=32);
     el.hpNum.textContent=Math.max(0,Math.ceil(player.hp));
-  }
-  function drawMinimap(){
-    var g=el.minimap,S=208,half=BOUND+6;
-    function mx(x){return (x+half)/(half*2)*S;}
-    function mz(z){return (z+half)/(half*2)*S;}
-    g.fillStyle='rgba(35,40,26,0.55)'; g.fillRect(0,0,S,S);
-    g.strokeStyle='rgba(190,180,140,0.25)'; g.lineWidth=1;
-    for(var i=1;i<4;i++){g.beginPath();g.moveTo(S*i/4,0);g.lineTo(S*i/4,S);g.stroke();g.beginPath();g.moveTo(0,S*i/4);g.lineTo(S,S*i/4);g.stroke();}
-    g.fillStyle='rgba(120,112,88,0.55)';
-    g.fillRect(mx(-5.5),0,mx(5.5)-mx(-5.5),S);
-    // movement limit: darkened outside + hazard-yellow frame (v1-3a)
-    g.fillStyle='rgba(90,40,25,0.4)';
-    g.fillRect(0,0,S,mz(-BOUND)); g.fillRect(0,mz(BOUND),S,S-mz(BOUND));
-    g.fillRect(0,mz(-BOUND),mx(-BOUND),mz(BOUND)-mz(-BOUND));
-    g.fillRect(mx(BOUND),mz(-BOUND),S-mx(BOUND),mz(BOUND)-mz(-BOUND));
-    g.strokeStyle='#ffb020'; g.lineWidth=3;
-    g.strokeRect(mx(-BOUND),mz(-BOUND),mx(BOUND)-mx(-BOUND),mz(BOUND)-mz(-BOUND));
-    // checkpoint
-    g.strokeStyle='#e0b85a'; g.lineWidth=2.5;
-    g.beginPath(); g.arc(mx(CHECK.x),mz(CHECK.z),CHECK.r/(half*2)*S,0,7); g.stroke();
-    g.fillStyle='rgba(224,184,90,0.25)';
-    g.beginPath(); g.arc(mx(CHECK.x),mz(CHECK.z),CHECK.r/(half*2)*S,0,7);
-    g.moveTo(mx(CHECK.x),mz(CHECK.z));
-    g.arc(mx(CHECK.x),mz(CHECK.z),CHECK.r/(half*2)*S,-Math.PI/2,-Math.PI/2+clamp(G.objectivePct,0,1)*Math.PI*2);
-    g.closePath(); g.fill();
-    g.fillStyle='#e0b85a'; g.font='bold 15px Arial'; g.textAlign='center';
-    g.fillText(G.zoneLabel,mx(CHECK.x),mz(CHECK.z)-CHECK.r/(half*2)*S-5);
-    if(currentTheme==='port'){
-      g.fillStyle='rgba(60,110,140,0.75)';
-      g.fillRect(mx(BOUND),0,S-mx(BOUND),S);
-    }
-    /* v1-18a: destruction targets are pulsing red dots with a pale
-       rim on the minimap (depot props + raid trucks), matching the
-       red diamond markers in the 3D view. */
-    var objPulse=5.6+1.5*Math.sin(G.time*5);
-    function objDot(x,z){
-      g.fillStyle='#ff2c1c'; g.strokeStyle='#ffd9d2'; g.lineWidth=2;
-      g.beginPath(); g.arc(mx(x),mz(z),objPulse,0,7); g.fill(); g.stroke();
-    }
-    trucks.forEach(function(t){
-      if(!t.alive)return;
-      if(G.missionType==='raid')objDot(t.x,t.z);
-      else{g.fillStyle='#e0a83a'; g.fillRect(mx(t.x)-4,mz(t.z)-4,8,8);}
-    });
-    if(G.missionType==='depot'){
-      dynamics.forEach(function(o){
-        if(o.alive&&o.depotTarget)objDot(o.x,o.z);
-      });
-    }
-    barrageMarks.forEach(function(b){
-      if(!b.active)return;
-      g.strokeStyle='#ff3820'; g.lineWidth=2.5;
-      g.beginPath(); g.arc(mx(b.x),mz(b.z),7/(half*2)*S,0,7); g.stroke();
-      g.fillStyle='rgba(255,56,32,0.35)';
-      g.beginPath(); g.arc(mx(b.x),mz(b.z),7/(half*2)*S*(b.t/b.dur),0,7); g.fill();
-    });
-    if(escort.alive){
-      g.fillStyle='#a8e08a'; g.strokeStyle='#14170f'; g.lineWidth=1.5;
-      g.fillRect(mx(escort.x)-5,mz(escort.z)-5,10,10);
-      g.strokeRect(mx(escort.x)-5,mz(escort.z)-5,10,10);
-    }
-    enemies.forEach(function(e){
-      if(!e.alive)return;
-      g.fillStyle=e.kind==='drone'?'#c07ae0':'#e05a3a';
-      if(e.isBoss){
-        g.save(); g.translate(mx(e.x),mz(e.z)); g.rotate(Math.PI/4);
-        g.fillRect(-6,-6,12,12); g.strokeStyle='#ffd9a0'; g.lineWidth=2;
-        g.strokeRect(-6,-6,12,12); g.restore();
-      }
-      else if(e.kind==='turret')g.fillRect(mx(e.x)-4,mz(e.z)-4,8,8);
-      else{g.beginPath();g.arc(mx(e.x),mz(e.z),4.5,0,7);g.fill();}
-    });
-    if(ally.alive){
-      g.fillStyle='#7ab86a';
-      g.beginPath();g.arc(mx(ally.x),mz(ally.z),5,0,7);g.fill();
-    }
-    // player arrow (heading: 0 = +Z south, PI = north)
-    var px=mx(player.x),pz=mz(player.z);
-    // camera view direction (screen-up in world space), so an orbited
-    // view stays readable against the north-up minimap
-    g.strokeStyle='rgba(240,212,136,0.85)'; g.lineWidth=2.5;
-    g.beginPath(); g.moveTo(px,pz);
-    g.lineTo(px+Math.sin(G.camYaw)*17,pz-Math.cos(G.camYaw)*17); g.stroke();
-    var dx=Math.sin(player.heading),dz=Math.cos(player.heading);
-    g.fillStyle='#f0d488'; g.strokeStyle='#14170f'; g.lineWidth=1.5;
-    g.beginPath();
-    g.moveTo(px+dx*10,pz+dz*10);
-    g.lineTo(px-dz*6-dx*5,pz+dx*6-dz*5);
-    g.lineTo(px+dz*6-dx*5,pz-dx*6-dz*5);
-    g.closePath(); g.fill(); g.stroke();
-    g.fillStyle='rgba(232,230,216,0.85)'; g.font='bold 13px Arial';
-    g.fillText('N',S-14,18);
   }
 
   /* ================= combat ================= */
@@ -4036,6 +4062,7 @@
   }
   function killUnit(u,byTeam){
     u.alive=false; u.hp=0;
+    updateNightGlow(); // v1-19a: a destroyed target stops glowing
     var p=unitPos(u);
     explosionFx(p.x,p.y,p.z,u.kind!=='drone');
     SFX.explosion(u.kind!=='drone');
@@ -4138,6 +4165,7 @@
       return;
     }
     o.alive=false; // collision gone: wreck stays low, tanks can pass
+    updateNightGlow(); // v1-19a: a destroyed target stops glowing
     // v1-16a: a collapsed building keeps its foot ring as the rubble
     // outline (the slow zone); other props lose theirs as before
     if(o.foot&&o.kind!=='building')o.foot.visible=false;
@@ -5588,10 +5616,24 @@
      three support requests and free paint. The shop is tabbed
      (強化 / 追加装備 / 支援要請 / 塗装) so every tab fits one phone
      screen with the tank still visible behind/above the panel. */
+  /* v1-19a autoloader: reload factor by loader level, combined with
+     the cannon line's own reload times under a hard floor so the
+     fastest build (cannon Lv5 + loader Lv3) stops at 0.85s. */
+  var CANNON_RELOAD=[1.55,1.45,1.36,1.28,1.21,1.14];
+  var LOADER_FACTOR=[1,.88,.78,.70]; // -0% / -12% / -22% / -30%
+  var RELOAD_FLOOR=.85;
+  function reloadFor(cannonLv,loaderLv){
+    return Math.max(RELOAD_FLOOR,
+      CANNON_RELOAD[clamp(cannonLv|0,0,5)]*LOADER_FACTOR[clamp(loaderLv|0,0,3)]);
+  }
   var SHOP_DEFS=[
     {key:'cannon',name:'主砲',prices:[3000,6000,10000,12000,20000],
-     effect:function(lv){return '威力 '+[36,42,49,57,66,76][lv]+'・装填 '+[1.55,1.45,1.36,1.28,1.21,1.14][lv].toFixed(2)+'秒';},
+     effect:function(lv){return '威力 '+[36,42,49,57,66,76][lv]+'・装填 '+reloadFor(lv,G.shop.loader).toFixed(2)+'秒';},
      note:'砲身が長く太くなる（Lv4から放熱スリーブ）'},
+    {key:'loader',name:'装填装置',maxLv:3,prices:[4000,8000,14000],
+     effect:function(lv){return '装填 '+(lv===0?'通常':'-'+[0,12,22,30][lv]+'%')+
+       '（現在 '+reloadFor(G.shop.cannon,lv).toFixed(2)+'秒）';},
+     note:'砲塔後部に自動装填装置が付く・装填の下限0.85秒'},
     {key:'armor',name:'装甲',prices:[2500,5000,8500,12000,20000],
      effect:function(lv){return '最大耐久 '+[100,120,145,175,210,250][lv]+'（速度 '+(lv===0?'通常':'-'+[0,3,6,10,14,18][lv]+'%')+'）';},
      note:'車体・砲塔にブロックが増える'},
@@ -5636,8 +5678,9 @@
   var shopTab='upgrade';
   function applyUpgrades(){
     var c=G.shop.cannon,a=G.shop.armor,e=G.shop.engine;
+    var ld=clamp(G.shop.loader|0,0,3); // v1-19a autoloader
     G.cannonDamage=[36,42,49,57,66,76][c];
-    G.reloadTime=[1.55,1.45,1.36,1.28,1.21,1.14][c];
+    G.reloadTime=reloadFor(c,ld);
     var newMax=[100,120,145,175,210,250][a];
     if(newMax>player.maxHp)player.hp+=newMax-player.maxHp;
     player.maxHp=newMax;
@@ -5665,6 +5708,8 @@
     dozerG.visible=!!G.shop.dozer;
     cageG.visible=!!G.shop.cage;
     repairKitG.visible=!!G.shop.repairKit;
+    loaderG.visible=ld>0;
+    loaderG.children.forEach(function(b){b.visible=b.userData.lv<=ld;});
     var paintMat=PAINTS[clamp(G.shop.paint|0,0,3)].mat();
     playerBodyMeshes.forEach(function(m){m.material=paintMat;});
     playerParts.missileG.visible=!!(G.shop.missile&&G.equipMissile);
@@ -5694,9 +5739,9 @@
     });
     updateSupportBtn();
   }
-  function shopPips(lv){
+  function shopPips(lv,maxLv){
     var t='';
-    for(var i=0;i<5;i++)t+=(i<lv?'●':'<span class="off">●</span>');
+    for(var i=0;i<(maxLv||5);i++)t+=(i<lv?'●':'<span class="off">●</span>');
     return t;
   }
   function buyBtnHtml(key,owned,afford,price,ownedLabel){
@@ -5714,12 +5759,12 @@
     var html='';
     if(shopTab==='upgrade'){
       SHOP_DEFS.forEach(function(def){
-        var lv=G.shop[def.key], maxed=(lv>=5);
+        var lv=G.shop[def.key], maxed=(lv>=(def.maxLv||5));
         var price=maxed?null:def.prices[lv];
         var afford=!maxed&&G.credits>=price;
         html+='<div class="shopRow"><div class="shopInfo">'+
           '<div class="shopName">'+def.name+' Lv'+lv+
-          '<span class="shopPips">'+shopPips(lv)+'</span></div>'+
+          '<span class="shopPips">'+shopPips(lv,def.maxLv)+'</span></div>'+
           '<div class="shopEffect">現在：'+def.effect(lv)+'　'+def.note+'</div>'+
           '<div class="shopNext">'+(maxed?'最大Lvに到達':
             '次 Lv'+(lv+1)+'：'+def.effect(lv+1)+
@@ -5820,7 +5865,7 @@
         SHOP_DEFS.forEach(function(d){if(d.key===key)def=d;});
         if(!def)return;
         var lv=G.shop[key];
-        if(lv>=5||G.credits<def.prices[lv]){SFX.denied();renderShop();return;}
+        if(lv>=(def.maxLv||5)||G.credits<def.prices[lv]){SFX.denied();renderShop();return;}
         G.credits-=def.prices[lv];
         G.shop[key]=lv+1;
         applyUpgrades();
@@ -7525,7 +7570,7 @@
     var sx=_proj.x,sy=_proj.y;
     if(_proj.z>1){sx=-sx;sy=-sy;} // behind: mirror to the right edge
     var px=(sx*.5+.5)*viewW, py=(-sy*.5+.5)*viewH;
-    px=clamp(px,30,viewW-30); py=clamp(py,96,viewH-96); // clear of corner buttons / minimap
+    px=clamp(px,30,viewW-30); py=clamp(py,96,viewH-96); // clear of corner buttons / countdown
     elm.style.opacity='';
     elm.style.left=px+'px'; elm.style.top=py+'px';
     return true;
@@ -7728,7 +7773,7 @@
   }
 
   /* ================= main loop ================= */
-  var lastT=performance.now(), minimapTimer=0;
+  var lastT=performance.now();
   function frame(now){
     requestAnimationFrame(frame);
     var dt=Math.min(.05,(now-lastT)/1000);
@@ -7739,6 +7784,7 @@
         return;
       }
       G.time+=dt;
+      updateNightGlow(); // v1-19a night objective breathing glow
       // flag wave
       var fp=flag.geometry.attributes.position;
       for(var i=0;i<fp.count;i++){
@@ -7781,11 +7827,6 @@
       updateParticles(dt);
       updateCamera(dt);
       updateMarkers();
-      minimapTimer-=dt;
-      if(G.state==='playing'&&minimapTimer<=0){
-        minimapTimer=.12;
-        drawMinimap();
-      }
       renderer.render(scene,camera);
       window.__gameStarted=true;
     }catch(err){
@@ -7871,7 +7912,9 @@
       barShown:$('bossWrap').classList.contains('on')};},
     completeOp:function(id){if(G.ops[id]){G.completedOps[id]=true;renderContracts();updateHangar();}},
     hangar:backToHangar,
-    shop:function(){return {cannon:G.shop.cannon,armor:G.shop.armor,engine:G.shop.engine,
+    shop:function(){return {cannon:G.shop.cannon,armor:G.shop.armor,engine:G.shop.engine,loader:G.shop.loader|0,
+      loaderVisible:loaderG.visible,
+      loaderParts:loaderG.children.filter(function(b){return b.visible;}).length,
       missile:G.shop.missile,equipMissile:G.equipMissile,damage:G.cannonDamage,
       reload:G.reloadTime,maxHp:player.maxHp,speedMul:G.speedMul,turnMul:G.turnMul,
       dozer:!!G.shop.dozer,cage:!!G.shop.cage,repairKit:!!G.shop.repairKit,
@@ -7908,6 +7951,15 @@
     killDepot:function(){dynamics.slice().forEach(function(o){
       if(o.depotTarget&&o.alive)damageProp(o,999,'player');});},
     theme:function(){return currentTheme;},
+    nightGlow:function(){
+      function info(o){return {kind:o.kind,alive:o.alive,
+        intensity:o.glowMats&&o.glowMats.length?o.glowMats[0].emissiveIntensity:null,
+        emissive:o.glowMats&&o.glowMats.length?o.glowMats[0].emissive.getHex():null};}
+      return {theme:currentTheme,mission:G.missionType,state:G.state,
+        period:NIGHT_GLOW_PERIOD,level:nightGlowLevel,
+        depot:dynamics.filter(function(o){return o.depotTarget;}).map(info),
+        trucks:trucks.map(info)};
+    },
     setMomentum:function(v){G.op.momentum=clamp(v,5,95);updateHangar();},
     setRetreat:function(v){G.op.retreatNext=!!v;updateHangar();},
     sortie:sortieAction,
